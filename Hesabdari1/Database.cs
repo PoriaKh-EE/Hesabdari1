@@ -1,0 +1,237 @@
+﻿using Microsoft.Data.Sqlite;
+using System.IO;
+using Hesabdari1.Models;
+using System;
+using System.ComponentModel;
+
+namespace Hesabdari1
+{
+    public static class Database
+    {
+        private static string dbPath = "data.db";
+        private static string connectionString = $"Data Source={dbPath};";
+
+        public static SqliteConnection GetConnection()
+        {
+            return new SqliteConnection(connectionString);
+        }
+
+        public static void Initialize()
+        {
+            if (!File.Exists(dbPath))
+            {
+                File.Create(dbPath).Dispose();
+            }
+
+            using (var conn = GetConnection())
+            {
+                conn.Open();
+
+                var cmd = conn.CreateCommand();
+                cmd.CommandText = @"
+                    CREATE TABLE IF NOT EXISTS Persons (
+                        Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        Name TEXT NOT NULL,
+                        Phone TEXT,
+                        Email TEXT,
+                        Address TEXT,
+                        Notes TEXT
+                    );
+
+                    CREATE TABLE IF NOT EXISTS Transactions (
+                        Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        PersonId INTEGER NOT NULL,
+                        Date TEXT NOT NULL,
+                        Type TEXT NOT NULL,         -- بدهی / بستانکاری
+                        Amount REAL NOT NULL,
+                        Currency TEXT NOT NULL,     -- تومان / دلار / طلا
+                        Description TEXT,
+                        FOREIGN KEY(PersonId) REFERENCES Persons(Id) ON DELETE CASCADE
+                    );
+                ";
+                var result = cmd.ExecuteNonQuery();
+
+                
+
+                // System.Diagnostics.Debug.WriteLine($"YAAA {result}");
+            }
+
+
+        }
+
+        public static void AddPerson(Person person)
+        {
+            using (var conn = GetConnection())
+            {
+                conn.Open();
+                using var cmd = conn.CreateCommand();
+                cmd.CommandText = "INSERT INTO Persons (Name, Phone, Address, Notes) VALUES (@Name, @Phone, @Address, @Notes)";
+                cmd.Parameters.AddWithValue("@Name", person.Name);
+                cmd.Parameters.AddWithValue("@Phone", person.Phone);
+                cmd.Parameters.AddWithValue("@Address", person.Address);
+                cmd.Parameters.AddWithValue("@Notes", person.Notes);
+
+                try
+                {
+                    int rows = cmd.ExecuteNonQuery();
+                    if (rows == 0)
+                        throw new Exception("افزودن انجام نشد.");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"AddPerson Error: {ex.Message}");
+                    throw;
+                }
+                
+
+            }
+        }
+
+        public static Person[] GetPersons()
+        {
+            using (var conn = GetConnection())
+            {
+                conn.Open();
+                var cmd = conn.CreateCommand();
+                cmd.CommandText = "SELECT Id, Name, Phone, Address, Notes FROM Persons";
+
+                using (var reader = cmd.ExecuteReader())
+                {
+                    var persons = new List<Person>();
+                    while (reader.Read())
+                    {
+                        var person = new Person
+                        {
+                            Name = reader.GetString(1),
+                            Phone = reader.IsDBNull(2) ? "" : reader.GetString(2),
+                            Address = reader.IsDBNull(3) ? "" : reader.GetString(3),
+                            Notes = reader.IsDBNull(4) ? "" : reader.GetString(4),
+                            Id = reader.GetInt32(0)
+                        };
+                        persons.Add(person);
+                    }
+                    return persons.ToArray();
+                }
+            }
+        }
+
+        public static Person GetPersonById(int id)
+        {
+            using (var conn = GetConnection())
+            {
+                conn.Open();
+                var cmd = conn.CreateCommand();
+                cmd.CommandText = "SELECT Id, Name, Phone, Address, Notes FROM Persons WHERE Id = @Id";
+                cmd.Parameters.AddWithValue("@Id", id); // Safely bind parameter
+
+                using (var reader = cmd.ExecuteReader())
+                {
+                    var person = new Person();
+                    if (reader.Read())
+                    {
+                        person = new Person
+                        {
+                            Name = reader.GetString(1),
+                            Phone = reader.IsDBNull(2) ? "" : reader.GetString(2),
+                            Address = reader.IsDBNull(3) ? "" : reader.GetString(3),
+                            Notes = reader.IsDBNull(4) ? "" : reader.GetString(4),
+                            Id = reader.GetInt32(0)
+                        };
+                    }
+                    return person;
+                }
+            }
+        }
+
+        public static bool EditPersonByID(Person person, int id)
+        {
+            using (var conn = GetConnection())
+            {
+                conn.Open();
+                using (var transaction = conn.BeginTransaction())
+                {
+                    var cmd = conn.CreateCommand();
+                    cmd.CommandText = "UPDATE Persons SET Name = @Name, Phone = @Phone, Address = @Address, Notes = @Notes WHERE Id = @Id";
+                    cmd.Transaction = transaction;
+
+                    // Safely bind parameters
+                    cmd.Parameters.AddWithValue("@Id", id);
+                    cmd.Parameters.AddWithValue("@Name", person.Name);
+                    cmd.Parameters.AddWithValue("@Phone", string.IsNullOrEmpty(person.Phone) ? DBNull.Value : person.Phone);
+                    cmd.Parameters.AddWithValue("@Address", string.IsNullOrEmpty(person.Address) ? DBNull.Value : person.Address);
+                    cmd.Parameters.AddWithValue("@Notes", string.IsNullOrEmpty(person.Notes) ? DBNull.Value : person.Notes);
+
+                    try
+                    {
+                        int rowsAffected = cmd.ExecuteNonQuery();
+                        transaction.Commit(); // Commit if update is successful
+
+                        return rowsAffected > 0; // Return true if a row was updated
+                    }
+                    catch (Exception ex)
+                    {
+                        transaction.Rollback(); // Undo changes on error
+                        Console.WriteLine($"Error updating person: {ex.Message}");
+                        return false;
+                    }
+                }
+            }
+        }
+
+
+        public static void WipePersons()
+        {
+            using (var conn = GetConnection())
+            {
+                conn.Open();
+                using (var transaction = conn.BeginTransaction())
+                {
+                    var cmd = conn.CreateCommand();
+                    cmd.CommandText = "DELETE FROM Persons";
+                    cmd.Transaction = transaction;
+
+                    try
+                    {
+                        cmd.ExecuteNonQuery();
+                        transaction.Commit(); // Commit changes if successful
+                    }
+                    catch (Exception ex)
+                    {
+                        transaction.Rollback(); // Undo changes on error
+                        Console.WriteLine($"Error: {ex.Message}");
+                    }
+                }
+            }
+        }
+
+        public static bool DropPersonById(int id)
+        {
+            using (var conn = GetConnection())
+            {
+                conn.Open();
+                using (var transaction = conn.BeginTransaction())
+                {
+                    var cmd = conn.CreateCommand();
+                    cmd.CommandText = "DELETE FROM Persons WHERE Id = @Id"; // Correct syntax
+                    cmd.Transaction = transaction;
+                    cmd.Parameters.AddWithValue("@Id", id); // Safely bind parameter
+
+                    try
+                    {
+                        int rowsAffected = cmd.ExecuteNonQuery(); // Execute and check affected rows
+                        transaction.Commit(); // Commit changes if successful
+
+                        return rowsAffected > 0; // Return true if a row was deleted
+                    }
+                    catch (Exception ex)
+                    {
+                        transaction.Rollback(); // Undo changes on error
+                        Console.WriteLine($"Error: {ex.Message}");
+                        return false;
+                    }
+                }
+            }
+        }
+
+    }
+}
