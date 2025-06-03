@@ -38,7 +38,7 @@ namespace Hesabdari1
         private void btnSave_Click(object sender, EventArgs e)
         {
             // Placeholder for future save functionality
-            MessageBox.Show("ذخیره‌سازی در آینده پیاده‌سازی خواهد شد.");
+            Close();
         }
 
         private string PromptInput(string message)
@@ -128,5 +128,27 @@ namespace Hesabdari1
             }
         }
 
+        private void comboBox1_SelectedIndexChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void label1_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnEdit_Click(object sender, EventArgs e)
+        {
+            if (listTransactions.SelectedItems.Count > 0)
+            {
+                int txid = Int32.Parse(listTransactions.SelectedItems[0].Tag?.ToString() ?? "-1");
+                var transForm = new TransactionForm(PersonId, txid);
+                transForm.ShowDialog();
+            }
+            else
+                MessageBox.Show("لطفاً یک ردیف را برای حذف انتخاب کنید.");
+            
+        }
     }
 }

@@ -322,6 +322,44 @@ namespace Hesabdari1
             }
         }
 
+        public static Transaction GetTransactionById(int transactionId)
+        {
+            using (var conn = GetConnection())
+            {
+                conn.Open();
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.CommandText = @"
+                SELECT Id, PersonId, Date, Type, Amount, Currency, Description 
+                FROM Transactions 
+                WHERE Id = @TransactionId";  // Fixed column name
+
+                    cmd.Parameters.AddWithValue("@TransactionId", transactionId);
+
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())  // Check if any row exists
+                        {
+                            return new Transaction
+                            {
+                                Id = reader.GetInt32(0),
+                                PersonId = reader.GetInt32(1),
+                                Date = reader.GetString(2),
+                                Type = reader.GetString(3),
+                                Amount = reader.GetDouble(4),
+                                Currency = reader.GetString(5),
+                                Description = reader.IsDBNull(6) ? null : reader.GetString(6)
+                            };
+                        }
+                        else
+                        {
+                            return null;  // Or throw an exception
+                        }
+                    }
+                }
+            }
+        }
+
         public static bool EditTransactionById(int transactionId, Transaction newTx)
         {
             if (newTx == null)

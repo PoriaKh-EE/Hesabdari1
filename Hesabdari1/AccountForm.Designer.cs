@@ -28,16 +28,20 @@
             btnSave = new Button();
             pictureBox1 = new PictureBox();
             btnEdit = new Button();
+            comboBox1 = new ComboBox();
+            label1 = new Label();
+            label2 = new Label();
+            comboBox2 = new ComboBox();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             SuspendLayout();
             // 
             // lblName
             // 
             lblName.Font = new Font("B Nazanin", 16F, FontStyle.Bold);
-            lblName.Location = new Point(20, 10);
+            lblName.Location = new Point(643, 10);
             lblName.Name = "lblName";
             lblName.RightToLeft = RightToLeft.Yes;
-            lblName.Size = new Size(981, 35);
+            lblName.Size = new Size(714, 35);
             lblName.TabIndex = 0;
             lblName.Text = "نام شخص: ---";
             lblName.TextAlign = ContentAlignment.MiddleCenter;
@@ -52,13 +56,12 @@
             listTransactions.Name = "listTransactions";
             listTransactions.RightToLeft = RightToLeft.Yes;
             listTransactions.RightToLeftLayout = true;
-            listTransactions.Size = new Size(989, 300);
+            listTransactions.Size = new Size(1345, 378);
             listTransactions.TabIndex = 1;
             listTransactions.UseCompatibleStateImageBehavior = false;
             listTransactions.View = View.Details;
             listTransactions.SelectedIndexChanged += listTransactions_SelectedIndexChanged;
             listTransactions.DoubleClick += ListTransactions_DoubleClick;
-
             // 
             // colDate
             // 
@@ -92,7 +95,7 @@
             // btnAdd
             // 
             btnAdd.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
-            btnAdd.Location = new Point(12, 441);
+            btnAdd.Location = new Point(20, 506);
             btnAdd.Name = "btnAdd";
             btnAdd.Size = new Size(120, 40);
             btnAdd.TabIndex = 2;
@@ -103,7 +106,7 @@
             // btnDelete
             // 
             btnDelete.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
-            btnDelete.Location = new Point(138, 375);
+            btnDelete.Location = new Point(153, 460);
             btnDelete.Name = "btnDelete";
             btnDelete.Size = new Size(120, 40);
             btnDelete.TabIndex = 3;
@@ -114,7 +117,7 @@
             // btnSave
             // 
             btnSave.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
-            btnSave.Location = new Point(881, 441);
+            btnSave.Location = new Point(1237, 506);
             btnSave.Name = "btnSave";
             btnSave.Size = new Size(120, 40);
             btnSave.TabIndex = 4;
@@ -128,7 +131,7 @@
             pictureBox1.BorderStyle = BorderStyle.FixedSingle;
             pictureBox1.Cursor = Cursors.Hand;
             pictureBox1.Image = (Image)resources.GetObject("pictureBox1.Image");
-            pictureBox1.Location = new Point(949, 366);
+            pictureBox1.Location = new Point(1179, 486);
             pictureBox1.Name = "pictureBox1";
             pictureBox1.Size = new Size(52, 56);
             pictureBox1.SizeMode = PictureBoxSizeMode.AutoSize;
@@ -139,18 +142,64 @@
             // btnEdit
             // 
             btnEdit.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
-            btnEdit.Location = new Point(12, 375);
+            btnEdit.Location = new Point(20, 460);
             btnEdit.Name = "btnEdit";
             btnEdit.Size = new Size(120, 40);
             btnEdit.TabIndex = 7;
             btnEdit.Text = "ویرایش";
             btnEdit.UseVisualStyleBackColor = true;
+            btnEdit.Click += btnEdit_Click;
+            // 
+            // comboBox1
+            // 
+            comboBox1.DropDownStyle = ComboBoxStyle.DropDownList;
+            comboBox1.FormattingEnabled = true;
+            comboBox1.Items.AddRange(new object[] { "تومان", "طلا", "دلار", "همه" });
+            comboBox1.Location = new Point(20, 12);
+            comboBox1.Name = "comboBox1";
+            comboBox1.Size = new Size(121, 28);
+            comboBox1.TabIndex = 8;
+            comboBox1.SelectedIndexChanged += comboBox1_SelectedIndexChanged;
+            // 
+            // label1
+            // 
+            label1.AutoSize = true;
+            label1.Location = new Point(147, 15);
+            label1.Name = "label1";
+            label1.Size = new Size(26, 23);
+            label1.TabIndex = 9;
+            label1.Text = "ارز:";
+            label1.Click += label1_Click;
+            // 
+            // label2
+            // 
+            label2.AutoSize = true;
+            label2.Location = new Point(344, 15);
+            label2.Name = "label2";
+            label2.Size = new Size(30, 23);
+            label2.TabIndex = 11;
+            label2.Text = "نوع:";
+            // 
+            // comboBox2
+            // 
+            comboBox2.DropDownStyle = ComboBoxStyle.DropDownList;
+            comboBox2.FormattingEnabled = true;
+            comboBox2.Items.AddRange(new object[] { "بدهی", "بستانکاری", "همه" });
+            comboBox2.Location = new Point(206, 12);
+            comboBox2.Name = "comboBox2";
+            comboBox2.Size = new Size(121, 28);
+            comboBox2.TabIndex = 10;
             // 
             // AccountForm
             // 
             AutoScaleDimensions = new SizeF(9F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1013, 493);
+            AutoSize = true;
+            ClientSize = new Size(1378, 554);
+            Controls.Add(label2);
+            Controls.Add(comboBox2);
+            Controls.Add(label1);
+            Controls.Add(comboBox1);
             Controls.Add(btnEdit);
             Controls.Add(pictureBox1);
             Controls.Add(btnSave);
@@ -185,5 +234,9 @@
         private PictureBox pictureBox1;
         private ColumnHeader colCur;
         private Button btnEdit;
+        private ComboBox comboBox1;
+        private Label label1;
+        private Label label2;
+        private ComboBox comboBox2;
     }
 }

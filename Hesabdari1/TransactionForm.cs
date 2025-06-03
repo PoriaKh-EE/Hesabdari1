@@ -14,10 +14,14 @@ namespace Hesabdari1
     public partial class TransactionForm : Form
     {
         public int PersonId { get; set; }
-        public TransactionForm(int personId)
+        public int TransactionId { get; set; }
+
+        public TransactionForm(int personId, int transactionId = -1)
         {
             PersonId = personId;
+            TransactionId = transactionId;
             InitializeComponent();
+            TransactionId = transactionId;
         }
 
         static bool IsValidPersianDate(int year, int month, int day)
@@ -62,8 +66,18 @@ namespace Hesabdari1
                 description = "بدون توضیحات";
             }
 
+            
+
             // Create a new ListViewItem
             Models.Transaction tx = new Models.Transaction() {PersonId = PersonId, Amount = (double)amount, Date = $"{year}/{month:D2}/{day:D2}", Type = type, Description = description, Currency = currency };
+
+            if (TransactionId >= 0)
+            {
+                Database.EditTransactionById(TransactionId, tx);
+                Close();
+                return;
+            }
+
             var suc = Database.AddTransaction(tx);
             MessageBox.Show(suc.ToString());
             Close();
@@ -116,6 +130,22 @@ namespace Hesabdari1
             txtYear.Text = cal.GetYear(today).ToString();
             cmbCurrency.SelectedIndex = 0; // Default to "تومان"
             cmbType.SelectedIndex = 0;
+
+            if (TransactionId >= 0)
+            {
+                Models.Transaction tx = Database.GetTransactionById(TransactionId);
+                if (tx != null)
+                {
+                    txtAmount.Text = tx.Amount.ToString("N0");
+                    cmbCurrency.Text = tx.Currency;
+                    cmbType.Text = tx.Type;
+                    txtDesc.Text = tx.Description;
+                    string[] dateParts = tx.Date.Split('/');
+                    txtDay.Text = dateParts[2];  // Day
+                    txtMonth.Text = dateParts[1]; // Month
+                    txtYear.Text = dateParts[0];  // Year
+                }
+            }
         }
 
         private void txtMonth_KeyPress(object sender, KeyPressEventArgs e)
