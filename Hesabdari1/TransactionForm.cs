@@ -63,7 +63,7 @@ namespace Hesabdari1
             }
 
             // Create a new ListViewItem
-            Models.Transaction tx = new Models.Transaction() {PersonId = PersonId, Amount = (double)amount, Date = $"{year}/{month}/{day}", Type = type, Description = description, Currency = currency };
+            Models.Transaction tx = new Models.Transaction() {PersonId = PersonId, Amount = (double)amount, Date = $"{year}/{month:D2}/{day:D2}", Type = type, Description = description, Currency = currency };
             var suc = Database.AddTransaction(tx);
             MessageBox.Show(suc.ToString());
             Close();

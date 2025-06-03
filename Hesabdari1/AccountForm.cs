@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using System.Resources;
 using System.Windows.Forms;
 
@@ -26,7 +27,10 @@ namespace Hesabdari1
         private void btnDelete_Click(object sender, EventArgs e)
         {
             if (listTransactions.SelectedItems.Count > 0)
+            {
+                Database.DeleteTransactionById((int)listTransactions.SelectedItems[0].Tag);
                 listTransactions.Items.Remove(listTransactions.SelectedItems[0]);
+            }
             else
                 MessageBox.Show("لطفاً یک ردیف را برای حذف انتخاب کنید.");
         }
@@ -68,11 +72,14 @@ namespace Hesabdari1
             // Clear existing items
             listTransactions.Items.Clear();
 
-            Models.Transaction[] txs = Database.GetTransactions();
+            Models.Transaction[] txs = Database.GetTransactionsByPersonId(PersonId);
+            Models.Transaction[] sortedTxs = txs
+            .OrderByDescending(t => t.Date)  // Sort as strings (descending)
+            .ToArray();
 
-            foreach (var tx in txs)
+
+            foreach (var tx in sortedTxs)
             {
-                if (tx.PersonId != PersonId) continue;
 
                 var item = new ListViewItem(tx.Date.ToString()); // First column
                 item.SubItems.Add(tx.Type);                      // Second column

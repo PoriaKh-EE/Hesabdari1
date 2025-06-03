@@ -4,6 +4,7 @@ using Hesabdari1.Models;
 using System;
 using System.ComponentModel;
 
+
 namespace Hesabdari1
 {
     public static class Database
@@ -286,6 +287,128 @@ namespace Hesabdari1
                         txs.Add(tx);
                     }
                     return txs.ToArray();
+                }
+            }
+        }
+
+        public static Transaction[] GetTransactionsByPersonId(int personId)
+        {
+            using (var conn = GetConnection())
+            {
+                conn.Open();
+                var cmd = conn.CreateCommand();
+                cmd.CommandText = "SELECT Id, PersonId, Date, Type, Amount, Currency, Description FROM Transactions WHERE PersonId = @PersonId";
+                cmd.Parameters.AddWithValue("@PersonId", personId);
+
+                using (var reader = cmd.ExecuteReader())
+                {
+                    var txs = new List<Transaction>();
+                    while (reader.Read())
+                    {
+                        var tx = new Transaction
+                        {
+                            Id = reader.GetInt32(0),
+                            PersonId = reader.GetInt32(1),
+                            Date = reader.GetString(2),
+                            Type = reader.GetString(3),
+                            Amount = reader.GetDouble(4),
+                            Currency = reader.GetString(5),
+                            Description = reader.IsDBNull(6) ? "" : reader.GetString(6)
+                        };
+                        txs.Add(tx);
+                    }
+                    return txs.ToArray();
+                }
+            }
+        }
+
+        public static bool EditTransactionById(int transactionId, Transaction newTx)
+        {
+            if (newTx == null)
+            {
+                throw new ArgumentNullException(nameof(newTx));
+            }
+
+            using (var conn = GetConnection())
+            {
+                try
+                {
+                    conn.Open();
+                    using (var cmd = conn.CreateCommand())
+                    {
+                        cmd.CommandText = @"
+                    UPDATE Transactions 
+                    SET Date = @Date, 
+                        Type = @Type, 
+                        Amount = @Amount, 
+                        Currency = @Currency, 
+                        Description = @Description 
+                    WHERE Id = @Id";
+
+                        cmd.Parameters.AddWithValue("@Id", transactionId);
+                        cmd.Parameters.AddWithValue("@Date", newTx.Date);
+                        cmd.Parameters.AddWithValue("@Type", newTx.Type);
+                        cmd.Parameters.AddWithValue("@Amount", newTx.Amount);
+                        cmd.Parameters.AddWithValue("@Currency", newTx.Currency);
+                        cmd.Parameters.AddWithValue("@Description",
+                            string.IsNullOrEmpty(newTx.Description) ? (object)DBNull.Value : newTx.Description);
+
+                        int rowsAffected = cmd.ExecuteNonQuery();
+                        return rowsAffected > 0;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // Log the exception here if needed
+                    throw; // Re-throw the exception to let the caller handle it
+                }
+            }
+        }
+        public static bool DeleteTransactionById(int transactionId)
+        {
+            using (var conn = GetConnection())
+            {
+                try
+                {
+                    conn.Open();
+                    using (var cmd = conn.CreateCommand())
+                    {
+                        cmd.CommandText = "DELETE FROM Transactions WHERE Id = @Id";
+                        cmd.Parameters.AddWithValue("@Id", transactionId);
+
+                        int rowsAffected = cmd.ExecuteNonQuery();
+                        return rowsAffected > 0;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // Log the exception here (consider using a logging framework)
+                    // Example: logger.LogError(ex, "Error deleting transaction with ID {TransactionId}", transactionId);
+                    throw; // Re-throw to let caller handle
+                }
+            }
+        }
+
+        public static bool DeleteTransactions()
+        {
+            using (var conn = GetConnection())
+            {
+                try
+                {
+                    conn.Open();
+                    using (var cmd = conn.CreateCommand())
+                    {
+                        cmd.CommandText = "DELETE FROM Transactions";
+
+                        int rowsAffected = cmd.ExecuteNonQuery();
+                        return rowsAffected > 0;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // Log the exception here (consider using a logging framework)
+                    // Example: logger.LogError(ex, "Error deleting transaction with ID {TransactionId}", transactionId);
+                    throw; // Re-throw to let caller handle
                 }
             }
         }
