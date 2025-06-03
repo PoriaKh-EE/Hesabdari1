@@ -20,7 +20,7 @@ namespace Hesabdari1
 
         static bool IsValidPersianDate(int year, int month, int day)
         {
-            PersianCalendar pc = new PersianCalendar();
+            PersianCalendar pc = new();
 
             // Check if the month is valid (1 to 12)
             if (month < 1 || month > 12 || year <= 0)
@@ -35,22 +35,34 @@ namespace Hesabdari1
 
         private void btnSave_Click(object sender, EventArgs e)
         {
-            if (decimal.TryParse(txtAmount.Text, out decimal amount))
-            {
-                int day = Convert.ToInt32(txtDay.Text);
-                int month = Convert.ToInt32(txtMonth.Text);
-                int year = Convert.ToInt32(txtYear.Text);
-
-                if (IsValidPersianDate(year, month, day))
-                {
-                    MessageBox.Show("درست");
-                }
-            }
-            else
+            bool validAmount = decimal.TryParse(txtAmount.Text, out decimal amount);
+            if (!validAmount)
             {
                 MessageBox.Show($"Error amount");
-
+                return;
             }
+
+            int day = Convert.ToInt32(txtDay.Text);
+            int month = Convert.ToInt32(txtMonth.Text);
+            int year = Convert.ToInt32(txtYear.Text);
+
+            if (!IsValidPersianDate(year, month, day))
+            {
+                MessageBox.Show($"Error date");
+            }
+
+            string currency = cmbCurrency.SelectedItem?.ToString() ?? "تومان";
+            string type = cmbType.SelectedItem?.ToString() ?? "بدهی";
+            string description = txtDesc.Text.Trim();
+
+            if (string.IsNullOrEmpty(description))
+            {
+                description = "بدون توضیحات";
+            }
+
+            // Create a new ListViewItem
+            Models.Transaction tx = new Models.Transaction() {PersonId = -1, Amount = (double)amount, Date = $"{year}/{month}/{day}", Type = type, Description = description, Currency = currency };
+            Database.AddTransaction(tx);
         }
 
         private void btnCancel_Click(object sender, EventArgs e)
@@ -98,7 +110,8 @@ namespace Hesabdari1
             txtDay.Text = cal.GetDayOfMonth(today).ToString();
             txtMonth.Text = cal.GetMonth(today).ToString();
             txtYear.Text = cal.GetYear(today).ToString();
-
+            cmbCurrency.SelectedIndex = 0; // Default to "تومان"
+            cmbType.SelectedIndex = 0;
         }
 
         private void txtMonth_KeyPress(object sender, KeyPressEventArgs e)
@@ -129,6 +142,11 @@ namespace Hesabdari1
                 e.Handled = true;
                 return;
             }
+        }
+
+        private void cmbCurrency_SelectedIndexChanged(object sender, EventArgs e)
+        {
+
         }
     }
 }

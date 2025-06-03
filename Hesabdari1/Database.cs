@@ -233,5 +233,31 @@ namespace Hesabdari1
             }
         }
 
+        public static bool AddTransaction(Transaction transaction)
+        {
+            using (var conn = GetConnection())
+            {
+                conn.Open();
+                using var cmd = conn.CreateCommand();
+                cmd.CommandText = "INSERT INTO Transactions (PersonId, Date, Type, Amount, Currency, Description) VALUES (@PersonId, @Date, @Type, @Amount, @Currency, @Description)";
+                cmd.Parameters.AddWithValue("@PersonId", transaction.PersonId);
+                cmd.Parameters.AddWithValue("@Date", transaction.Date);
+                cmd.Parameters.AddWithValue("@Type", transaction.Type);
+                cmd.Parameters.AddWithValue("@Amount", transaction.Amount);
+                cmd.Parameters.AddWithValue("@Currency", transaction.Currency);
+                cmd.Parameters.AddWithValue("@Description", transaction.Description);
+
+                try
+                {
+                    int rows = cmd.ExecuteNonQuery();
+                    return rows > 0; // Return true if insert was successful
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"AddTransaction Error: {ex.Message}");
+                    return false; // Return false on error
+                }
+            }
+        }
     }
 }

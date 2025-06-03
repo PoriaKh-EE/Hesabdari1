@@ -58,7 +58,7 @@
             txtAmount.Location = new Point(140, 27);
             txtAmount.Name = "txtAmount";
             txtAmount.RightToLeft = RightToLeft.No;
-            txtAmount.Size = new Size(280, 39);
+            txtAmount.Size = new Size(280, 33);
             txtAmount.TabIndex = 1;
             txtAmount.KeyPress += txtAmount_KeyPress;
             txtAmount.Leave += txtAmount_Leave;
@@ -80,8 +80,9 @@
             cmbCurrency.Items.AddRange(new object[] { "تومان", "دلار", "طلا" });
             cmbCurrency.Location = new Point(140, 66);
             cmbCurrency.Name = "cmbCurrency";
-            cmbCurrency.Size = new Size(280, 40);
+            cmbCurrency.Size = new Size(280, 34);
             cmbCurrency.TabIndex = 3;
+            cmbCurrency.SelectedIndexChanged += cmbCurrency_SelectedIndexChanged;
             // 
             // lblType
             // 
@@ -100,7 +101,7 @@
             cmbType.Items.AddRange(new object[] { "بدهی", "بستانکاری" });
             cmbType.Location = new Point(140, 110);
             cmbType.Name = "cmbType";
-            cmbType.Size = new Size(280, 40);
+            cmbType.Size = new Size(280, 34);
             cmbType.TabIndex = 5;
             // 
             // lblDesc
@@ -119,7 +120,7 @@
             txtDesc.Location = new Point(140, 150);
             txtDesc.Name = "txtDesc";
             txtDesc.RightToLeft = RightToLeft.Yes;
-            txtDesc.Size = new Size(280, 39);
+            txtDesc.Size = new Size(280, 33);
             txtDesc.TabIndex = 7;
             // 
             // lblDate
@@ -157,7 +158,7 @@
             txtDay.Location = new Point(140, 195);
             txtDay.Name = "txtDay";
             txtDay.RightToLeft = RightToLeft.No;
-            txtDay.Size = new Size(53, 34);
+            txtDay.Size = new Size(53, 29);
             txtDay.TabIndex = 12;
             txtDay.TextChanged += txtDay_TextChanged;
             txtDay.KeyPress += txtDay_KeyPress;
@@ -167,7 +168,7 @@
             txtYear.Location = new Point(309, 195);
             txtYear.Name = "txtYear";
             txtYear.RightToLeft = RightToLeft.No;
-            txtYear.Size = new Size(111, 34);
+            txtYear.Size = new Size(111, 29);
             txtYear.TabIndex = 14;
             txtYear.KeyPress += txtYear_KeyPress;
             // 
@@ -176,7 +177,7 @@
             label1.AutoSize = true;
             label1.Location = new Point(199, 198);
             label1.Name = "label1";
-            label1.Size = new Size(17, 27);
+            label1.Size = new Size(14, 23);
             label1.TabIndex = 15;
             label1.Text = "/";
             label1.Click += label1_Click;
@@ -186,7 +187,7 @@
             label2.AutoSize = true;
             label2.Location = new Point(284, 198);
             label2.Name = "label2";
-            label2.Size = new Size(17, 27);
+            label2.Size = new Size(14, 23);
             label2.TabIndex = 16;
             label2.Text = "/";
             // 
@@ -195,13 +196,13 @@
             txtMonth.Location = new Point(225, 195);
             txtMonth.Name = "txtMonth";
             txtMonth.RightToLeft = RightToLeft.No;
-            txtMonth.Size = new Size(53, 34);
+            txtMonth.Size = new Size(53, 29);
             txtMonth.TabIndex = 13;
             txtMonth.KeyPress += txtMonth_KeyPress;
             // 
             // TransactionForm
             // 
-            AutoScaleDimensions = new SizeF(13F, 27F);
+            AutoScaleDimensions = new SizeF(9F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(450, 300);
             Controls.Add(label2);
