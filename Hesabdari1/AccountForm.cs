@@ -1,22 +1,25 @@
 ﻿using System;
+using System.Resources;
 using System.Windows.Forms;
 
 namespace Hesabdari1
 {
     public partial class AccountForm : Form
     {
-        public string PersonName { get; set; }
+        public Models.Person Person { get; set; }
+        public int PersonId { get; set; }
 
-        public AccountForm(string personName)
+        public AccountForm(int personId)
         {
             InitializeComponent();
-            PersonName = personName;
-            lblName.Text = $"نام شخص: {PersonName}";
+            PersonId = personId;
+            Person = Database.GetPersonById(personId);
+            lblName.Text = $"نام شخص: {Person.Name}";
         }
 
         private void btnAdd_Click(object sender, EventArgs e)
         {
-            var transForm = new TransactionForm();
+            var transForm = new TransactionForm(PersonId);
             transForm.ShowDialog();
         }
 
@@ -60,12 +63,63 @@ namespace Hesabdari1
             colDesc.Width = totalWidth - usedWidth - 2; // -2 برای اطمینان از عدم نمایش اسکرول افقی
         }
 
+        private void reloadTransactions()
+        {
+            // Clear existing items
+            listTransactions.Items.Clear();
+
+            Models.Transaction[] txs = Database.GetTransactions();
+
+            foreach (var tx in txs)
+            {
+                if (tx.PersonId != PersonId) continue;
+
+                var item = new ListViewItem(tx.Date.ToString()); // First column
+                item.SubItems.Add(tx.Type);                      // Second column
+                item.SubItems.Add(tx.Amount.ToString("N0"));         // Third column
+                item.SubItems.Add(tx.Currency);                  // Fourth column
+                item.SubItems.Add(tx.Description);               // Fifth column
+                item.Tag = tx.Id;
+
+                listTransactions.Items.Add(item);
+            }
+        }
+
+
         private void AccountForm_Load(object sender, EventArgs e)
         {
-            this.Text = $"{PersonName}";
+            this.Text = $"{Person.Name}";
             ResizeColumns();
             Resize += (s, e) => ResizeColumns();
             // listTransactions.AutoResizeColumns(ColumnHeaderAutoResizeStyle.HeaderSize);
+            reloadTransactions();
+
         }
+
+        private void listTransactions_SelectedIndexChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void ListTransactions_DoubleClick(object sender, EventArgs e)
+        {
+            if (listTransactions.SelectedItems.Count > 0)
+            {
+                var item = listTransactions.SelectedItems[0];
+                var txId = item.Tag?.ToString() ?? "Null";
+
+                // Retrieve details from subitems
+                string date = item.SubItems[0].Text;
+                string type = item.SubItems[1].Text;
+                string amount = item.SubItems[2].Text;
+                string currency = item.SubItems[3].Text;
+                string description = item.SubItems[4].Text;
+
+                string message = $"🧾 Transaction ID: {txId}\n📅 Date: {date}\n📄 Type: {type}\n💰 Amount: {amount} {currency}\n📝 Description: {description}";
+
+                MessageBox.Show(message, "Transaction Details", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
     }
 }

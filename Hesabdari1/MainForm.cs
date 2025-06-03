@@ -22,7 +22,7 @@ namespace Hesabdari1
 
         private void btnViewAccount_Click(object sender, EventArgs e)
         {
-            var accForm = new AccountForm("آقا رضا");
+            var accForm = new AccountForm(selectedId);
             accForm.ShowDialog();
         }
 

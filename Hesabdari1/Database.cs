@@ -254,8 +254,38 @@ namespace Hesabdari1
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"AddTransaction Error: {ex.Message}");
+                    MessageBox.Show($"AddTransaction Error: {ex.Message}");
                     return false; // Return false on error
+                }
+            }
+        }
+
+        public static Transaction[] GetTransactions()
+        {
+            using (var conn = GetConnection())
+            {
+                conn.Open();
+                var cmd = conn.CreateCommand();
+                cmd.CommandText = "SELECT Id, PersonId, Date, Type, Amount, Currency, Description FROM Transactions";
+
+                using (var reader = cmd.ExecuteReader())
+                {
+                    var txs = new List<Transaction>();
+                    while (reader.Read())
+                    {
+                        var tx = new Transaction
+                        { 
+                            Id = reader.GetInt32(0),
+                            PersonId = reader.GetInt32(1),
+                            Date = reader.GetString(2),
+                            Type = reader.GetString(3),
+                            Amount = reader.GetDouble(4),
+                            Currency = reader.GetString(5),
+                            Description = reader.IsDBNull(6) ? "" : reader.GetString(6)
+                        };
+                        txs.Add(tx);
+                    }
+                    return txs.ToArray();
                 }
             }
         }

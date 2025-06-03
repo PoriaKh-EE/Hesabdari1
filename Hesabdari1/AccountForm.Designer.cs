@@ -21,12 +21,12 @@
             colDate = new ColumnHeader();
             colType = new ColumnHeader();
             colAmount = new ColumnHeader();
+            colCur = new ColumnHeader();
             colDesc = new ColumnHeader();
             btnAdd = new Button();
             btnDelete = new Button();
             btnSave = new Button();
             pictureBox1 = new PictureBox();
-            colCur = new ColumnHeader();
             btnEdit = new Button();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             SuspendLayout();
@@ -55,11 +55,10 @@
             listTransactions.Size = new Size(989, 300);
             listTransactions.TabIndex = 1;
             listTransactions.UseCompatibleStateImageBehavior = false;
- 
             listTransactions.View = View.Details;
-            listTransactions.FullRowSelect = true;
-            listTransactions.GridLines = true;
-            listTransactions.Scrollable = true;
+            listTransactions.SelectedIndexChanged += listTransactions_SelectedIndexChanged;
+            listTransactions.DoubleClick += ListTransactions_DoubleClick;
+
             // 
             // colDate
             // 
@@ -77,6 +76,12 @@
             colAmount.Text = "مبلغ";
             colAmount.TextAlign = HorizontalAlignment.Center;
             colAmount.Width = 150;
+            // 
+            // colCur
+            // 
+            colCur.Text = "ارز";
+            colCur.TextAlign = HorizontalAlignment.Center;
+            colCur.Width = 80;
             // 
             // colDesc
             // 
@@ -130,12 +135,6 @@
             pictureBox1.TabIndex = 6;
             pictureBox1.TabStop = false;
             pictureBox1.Click += pictureBox1_Click;
-            // 
-            // colCur
-            // 
-            colCur.Text = "ارز";
-            colCur.TextAlign = HorizontalAlignment.Center;
-            colCur.Width = 80;
             // 
             // btnEdit
             // 

@@ -13,8 +13,10 @@ namespace Hesabdari1
 {
     public partial class TransactionForm : Form
     {
-        public TransactionForm()
+        public int PersonId { get; set; }
+        public TransactionForm(int personId)
         {
+            PersonId = personId;
             InitializeComponent();
         }
 
@@ -61,8 +63,10 @@ namespace Hesabdari1
             }
 
             // Create a new ListViewItem
-            Models.Transaction tx = new Models.Transaction() {PersonId = -1, Amount = (double)amount, Date = $"{year}/{month}/{day}", Type = type, Description = description, Currency = currency };
-            Database.AddTransaction(tx);
+            Models.Transaction tx = new Models.Transaction() {PersonId = PersonId, Amount = (double)amount, Date = $"{year}/{month}/{day}", Type = type, Description = description, Currency = currency };
+            var suc = Database.AddTransaction(tx);
+            MessageBox.Show(suc.ToString());
+            Close();
         }
 
         private void btnCancel_Click(object sender, EventArgs e)
