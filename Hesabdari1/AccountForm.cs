@@ -30,11 +30,23 @@ namespace Hesabdari1
         {
             if (listTransactions.SelectedItems.Count > 0)
             {
-                Database.DeleteTransactionById((int)listTransactions.SelectedItems[0].Tag);
-                listTransactions.Items.Remove(listTransactions.SelectedItems[0]);
+                var confirmResult = MessageBox.Show($"آیا از حذف {listTransactions.SelectedItems.Count} عدد تراکنش مطمعن هستید؟",
+                                                        "تأیید حذف",
+                                                        MessageBoxButtons.YesNo,
+                                                        MessageBoxIcon.Question);
+                // Loop through each selected transaction and delete it
+                if (confirmResult == DialogResult.Yes)
+                {
+                    foreach (var transaction in listTransactions.SelectedItems)
+                    {
+                        Database.DeleteTransactionById((int)((ListViewItem)transaction).Tag);
+                    }
+                }
             }
             else
                 MessageBox.Show("لطفاً یک ردیف را برای حذف انتخاب کنید.");
+
+            reloadTransactions();
         }
 
         private void btnSave_Click(object sender, EventArgs e)
@@ -108,9 +120,6 @@ namespace Hesabdari1
                         // Save file
                         excelPackage.SaveAs(new FileInfo(saveFileDialog.FileName));
                     }
-
-                    // Open the file
-                    System.Diagnostics.Process.Start(saveFileDialog.FileName);
                 }
             }
             catch (Exception ex)

@@ -180,26 +180,36 @@ namespace Hesabdari1
         }
 
 
-        public static void WipePersons()
+        public static bool WipePersons()
         {
             using (var conn = GetConnection())
             {
                 conn.Open();
                 using (var transaction = conn.BeginTransaction())
                 {
-                    var cmd = conn.CreateCommand();
-                    cmd.CommandText = "DELETE FROM Persons";
-                    cmd.Transaction = transaction;
-
                     try
                     {
-                        cmd.ExecuteNonQuery();
-                        transaction.Commit(); // Commit changes if successful
+                        // 1. First delete all transactions to avoid FK violations
+                        var deleteTransactionsCmd = conn.CreateCommand();
+                        deleteTransactionsCmd.CommandText = "DELETE FROM Transactions";
+                        deleteTransactionsCmd.Transaction = transaction;
+                        deleteTransactionsCmd.ExecuteNonQuery();
+
+                        // 2. Then delete all persons
+                        var deletePersonsCmd = conn.CreateCommand();
+                        deletePersonsCmd.CommandText = "DELETE FROM Persons";
+                        deletePersonsCmd.Transaction = transaction;
+                        int personsDeleted = deletePersonsCmd.ExecuteNonQuery();
+
+                        transaction.Commit();
+                        return personsDeleted > 0; // Returns true if any persons were deleted
                     }
                     catch (Exception ex)
                     {
-                        transaction.Rollback(); // Undo changes on error
-                        Console.WriteLine($"Error: {ex.Message}");
+                        transaction.Rollback();
+                        // Consider using proper logging instead of Console.WriteLine
+                        Console.WriteLine($"Database wipe failed: {ex.Message}");
+                        return false;
                     }
                 }
             }
@@ -212,21 +222,28 @@ namespace Hesabdari1
                 conn.Open();
                 using (var transaction = conn.BeginTransaction())
                 {
-                    var cmd = conn.CreateCommand();
-                    cmd.CommandText = "DELETE FROM Persons WHERE Id = @Id"; // Correct syntax
-                    cmd.Transaction = transaction;
-                    cmd.Parameters.AddWithValue("@Id", id); // Safely bind parameter
-
                     try
                     {
-                        int rowsAffected = cmd.ExecuteNonQuery(); // Execute and check affected rows
-                        transaction.Commit(); // Commit changes if successful
+                        // 1. First delete all transactions (FK constraint)
+                        var deleteTransactionsCmd = conn.CreateCommand();
+                        deleteTransactionsCmd.CommandText = "DELETE FROM Transactions WHERE PersonId = @PersonId";
+                        deleteTransactionsCmd.Transaction = transaction;
+                        deleteTransactionsCmd.Parameters.AddWithValue("@PersonId", id);
+                        deleteTransactionsCmd.ExecuteNonQuery();
 
-                        return rowsAffected > 0; // Return true if a row was deleted
+                        // 2. Then delete the person
+                        var deletePersonCmd = conn.CreateCommand();
+                        deletePersonCmd.CommandText = "DELETE FROM Persons WHERE Id = @Id";
+                        deletePersonCmd.Transaction = transaction;
+                        deletePersonCmd.Parameters.AddWithValue("@Id", id);
+                        int rowsAffected = deletePersonCmd.ExecuteNonQuery();
+
+                        transaction.Commit(); // All-or-nothing commit
+                        return rowsAffected > 0;
                     }
                     catch (Exception ex)
                     {
-                        transaction.Rollback(); // Undo changes on error
+                        transaction.Rollback();
                         Console.WriteLine($"Error: {ex.Message}");
                         return false;
                     }
