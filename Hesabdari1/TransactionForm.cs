@@ -79,7 +79,10 @@ namespace Hesabdari1
             }
 
             var suc = Database.AddTransaction(tx);
-            MessageBox.Show(suc.ToString());
+            if (!suc)
+            {
+                MessageBox.Show("Error");
+            }
             Close();
         }
 

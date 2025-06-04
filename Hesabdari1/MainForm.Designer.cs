@@ -57,6 +57,7 @@
             lstPeople.Size = new Size(350, 220);
             lstPeople.TabIndex = 3;
             lstPeople.SelectedIndexChanged += lstPeople_SelectedIndexChanged;
+            lstPeople.DoubleClick += lstPeople_DoubleClick;
             // 
             // label1
             // 

@@ -22,8 +22,16 @@ namespace Hesabdari1
 
         private void btnViewAccount_Click(object sender, EventArgs e)
         {
-            var accForm = new AccountForm(selectedId);
-            accForm.ShowDialog();
+            if (selectedId >= 0)
+            {
+
+                var accForm = new AccountForm(selectedId);
+                accForm.ShowDialog();
+            }
+            else
+            {
+                MessageBox.Show("لطفا یک ردیف را انتخاب کنید");
+            }
         }
 
         private void btnExport_Click(object sender, EventArgs e)
@@ -105,6 +113,33 @@ namespace Hesabdari1
                     int personId = ((ListBoxItem)selecteditem).Tag;
 
                     selectedId = personId;
+                }
+            }
+        }
+
+        private void lstPeople_DoubleClick(object sender, EventArgs e)
+        {
+            if (lstPeople.SelectedItems.Count > 0)
+            {
+                var selectedItem = lstPeople.SelectedItems[0];
+
+                if (selectedItem != null)
+                {
+                    // Assuming you have a method to get person details by ID
+                    var person = Database.GetPersonById(((ListBoxItem)selectedItem).Tag);
+
+                    if (person != null)
+                    {
+                        string message = $"Person Information:\n\n" +
+                                        $"ID: {person.Id}\n" +
+                                        $"نام: {person.Name}\n" +
+                                        // Add other properties you want to display
+                                        $"شماره تماس: {person.Phone}\n" +
+                                        $"آدرس: {person.Address}\n" +
+                                        $"توضیحات: {person.Notes}";
+
+                        MessageBox.Show(message, "Person Details", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
                 }
             }
         }

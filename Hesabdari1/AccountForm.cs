@@ -2,6 +2,7 @@
 using System.Globalization;
 using System.Resources;
 using System.Windows.Forms;
+using OfficeOpenXml;
 
 namespace Hesabdari1
 {
@@ -21,6 +22,7 @@ namespace Hesabdari1
         private void btnAdd_Click(object sender, EventArgs e)
         {
             var transForm = new TransactionForm(PersonId);
+            transForm.FormClosed += (s, e) => reloadTransactions();
             transForm.ShowDialog();
         }
 
@@ -46,10 +48,78 @@ namespace Hesabdari1
             // Simple way to get input from user
             return Microsoft.VisualBasic.Interaction.InputBox(message, "ورود اطلاعات", "");
         }
-
+        
         private void pictureBox1_Click(object sender, EventArgs e)
         {
+            try
+            {
+                SaveFileDialog saveFileDialog = new SaveFileDialog()
+                {
+                    Filter = "Excel Files|*.xlsx",
+                    Title = "Save Transactions as Excel",
+                    FileName = $"{Person.Name}_Transactions_{DateTime.Now:yyyyMMdd}.xlsx"
+                };
+                ExcelPackage.License.SetNonCommercialPersonal("davai");
+                if (saveFileDialog.ShowDialog() == DialogResult.OK)
+                {
+                    using (ExcelPackage excelPackage = new ExcelPackage())
+                    {
+                        ExcelWorksheet worksheet = excelPackage.Workbook.Worksheets.Add("Transactions");
 
+                        // Write column headers
+                        for (int col = 0; col < listTransactions.Columns.Count; col++)
+                        {
+                            worksheet.Cells[1, col + 1].Value = listTransactions.Columns[col].Text;
+                            worksheet.Cells[1, col + 1].Style.Font.Bold = true;
+                        }
+
+                        // Write data rows
+                        for (int row = 0; row < listTransactions.Items.Count; row++)
+                        {
+                            for (int col = 0; col < listTransactions.Columns.Count; col++)
+                            {
+                                string cellValue = listTransactions.Items[row].SubItems[col].Text;
+
+                                // Special handling for Amount column (assuming it's colAmount)
+                                if (listTransactions.Columns[col] == colAmount) // Replace with your actual amount column
+                                {
+                                    // Remove thousands separators and parse as decimal
+                                    if (decimal.TryParse(cellValue.Replace(",", ""), out decimal amount))
+                                    {
+                                        worksheet.Cells[row + 2, col + 1].Value = amount;
+                                        // Set number format to prevent comma separation
+                                        worksheet.Cells[row + 2, col + 1].Style.Numberformat.Format = "0";
+                                    }
+                                    else
+                                    {
+                                        worksheet.Cells[row + 2, col + 1].Value = cellValue;
+                                    }
+                                }
+                                else
+                                {
+                                    worksheet.Cells[row + 2, col + 1].Value = cellValue;
+                                }
+                            }
+                        }
+
+                        // Auto-fit columns
+                        worksheet.Cells[worksheet.Dimension.Address].AutoFitColumns();
+
+                        // Save file
+                        excelPackage.SaveAs(new FileInfo(saveFileDialog.FileName));
+                    }
+
+                    // Open the file
+                    System.Diagnostics.Process.Start(saveFileDialog.FileName);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error exporting to Excel: {ex.Message}",
+                               "Error",
+                               MessageBoxButtons.OK,
+                               MessageBoxIcon.Error);
+            }
         }
 
         private void ResizeColumns()
@@ -69,25 +139,29 @@ namespace Hesabdari1
 
         private void reloadTransactions()
         {
-            // Clear existing items
             listTransactions.Items.Clear();
 
             Models.Transaction[] txs = Database.GetTransactionsByPersonId(PersonId);
-            Models.Transaction[] sortedTxs = txs
-            .OrderByDescending(t => t.Date)  // Sort as strings (descending)
-            .ToArray();
 
-
-            foreach (var tx in sortedTxs)
+            // Apply filters at query level if possible (more efficient)
+            if (cmbType.SelectedIndex < 2)
             {
+                txs = txs.Where(t => t.Type == cmbType.Text).ToArray();
+            }
 
-                var item = new ListViewItem(tx.Date.ToString()); // First column
-                item.SubItems.Add(tx.Type);                      // Second column
-                item.SubItems.Add(tx.Amount.ToString("N0"));         // Third column
-                item.SubItems.Add(tx.Currency);                  // Fourth column
-                item.SubItems.Add(tx.Description);               // Fifth column
+            if (cmbCur.SelectedIndex < 3)
+            {
+                txs = txs.Where(t => t.Currency == cmbCur.Text).ToArray();
+            }
+
+            foreach (var tx in txs.OrderByDescending(t => t.Date))
+            {
+                var item = new ListViewItem(tx.Date.ToString());
+                item.SubItems.Add(tx.Type);
+                item.SubItems.Add(tx.Amount.ToString("N0"));
+                item.SubItems.Add(tx.Currency);
+                item.SubItems.Add(tx.Description);
                 item.Tag = tx.Id;
-
                 listTransactions.Items.Add(item);
             }
         }
@@ -100,7 +174,8 @@ namespace Hesabdari1
             Resize += (s, e) => ResizeColumns();
             // listTransactions.AutoResizeColumns(ColumnHeaderAutoResizeStyle.HeaderSize);
             reloadTransactions();
-
+            cmbCur.SelectedIndex = 3;
+            cmbType.SelectedIndex = 2;
         }
 
         private void listTransactions_SelectedIndexChanged(object sender, EventArgs e)
@@ -128,9 +203,9 @@ namespace Hesabdari1
             }
         }
 
-        private void comboBox1_SelectedIndexChanged(object sender, EventArgs e)
+        private void cmbCur_SelectedIndexChanged(object sender, EventArgs e)
         {
-
+            reloadTransactions();
         }
 
         private void label1_Click(object sender, EventArgs e)
@@ -144,11 +219,18 @@ namespace Hesabdari1
             {
                 int txid = Int32.Parse(listTransactions.SelectedItems[0].Tag?.ToString() ?? "-1");
                 var transForm = new TransactionForm(PersonId, txid);
+                transForm.FormClosed += (s, e) => reloadTransactions();
                 transForm.ShowDialog();
             }
             else
-                MessageBox.Show("لطفاً یک ردیف را برای حذف انتخاب کنید.");
-            
+                MessageBox.Show("لطفاً یک ردیف را برای ویرایش انتخاب کنید.");
+
         }
+
+        private void cmbType_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            reloadTransactions();
+        }
+
     }
 }

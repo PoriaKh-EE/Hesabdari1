@@ -28,10 +28,10 @@
             btnSave = new Button();
             pictureBox1 = new PictureBox();
             btnEdit = new Button();
-            comboBox1 = new ComboBox();
+            cmbCur = new ComboBox();
             label1 = new Label();
             label2 = new Label();
-            comboBox2 = new ComboBox();
+            cmbType = new ComboBox();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             SuspendLayout();
             // 
@@ -150,16 +150,16 @@
             btnEdit.UseVisualStyleBackColor = true;
             btnEdit.Click += btnEdit_Click;
             // 
-            // comboBox1
+            // cmbCur
             // 
-            comboBox1.DropDownStyle = ComboBoxStyle.DropDownList;
-            comboBox1.FormattingEnabled = true;
-            comboBox1.Items.AddRange(new object[] { "تومان", "طلا", "دلار", "همه" });
-            comboBox1.Location = new Point(20, 12);
-            comboBox1.Name = "comboBox1";
-            comboBox1.Size = new Size(121, 28);
-            comboBox1.TabIndex = 8;
-            comboBox1.SelectedIndexChanged += comboBox1_SelectedIndexChanged;
+            cmbCur.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbCur.FormattingEnabled = true;
+            cmbCur.Items.AddRange(new object[] { "تومان", "طلا", "دلار", "همه" });
+            cmbCur.Location = new Point(20, 12);
+            cmbCur.Name = "cmbCur";
+            cmbCur.Size = new Size(121, 28);
+            cmbCur.TabIndex = 8;
+            cmbCur.SelectedIndexChanged += cmbCur_SelectedIndexChanged;
             // 
             // label1
             // 
@@ -180,15 +180,16 @@
             label2.TabIndex = 11;
             label2.Text = "نوع:";
             // 
-            // comboBox2
+            // cmbType
             // 
-            comboBox2.DropDownStyle = ComboBoxStyle.DropDownList;
-            comboBox2.FormattingEnabled = true;
-            comboBox2.Items.AddRange(new object[] { "بدهی", "بستانکاری", "همه" });
-            comboBox2.Location = new Point(206, 12);
-            comboBox2.Name = "comboBox2";
-            comboBox2.Size = new Size(121, 28);
-            comboBox2.TabIndex = 10;
+            cmbType.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbType.FormattingEnabled = true;
+            cmbType.Items.AddRange(new object[] { "بدهی", "بستانکاری", "همه" });
+            cmbType.Location = new Point(206, 12);
+            cmbType.Name = "cmbType";
+            cmbType.Size = new Size(121, 28);
+            cmbType.TabIndex = 10;
+            cmbType.SelectedIndexChanged += cmbType_SelectedIndexChanged;
             // 
             // AccountForm
             // 
@@ -197,9 +198,9 @@
             AutoSize = true;
             ClientSize = new Size(1378, 554);
             Controls.Add(label2);
-            Controls.Add(comboBox2);
+            Controls.Add(cmbType);
             Controls.Add(label1);
-            Controls.Add(comboBox1);
+            Controls.Add(cmbCur);
             Controls.Add(btnEdit);
             Controls.Add(pictureBox1);
             Controls.Add(btnSave);
@@ -234,9 +235,9 @@
         private PictureBox pictureBox1;
         private ColumnHeader colCur;
         private Button btnEdit;
-        private ComboBox comboBox1;
+        private ComboBox cmbCur;
         private Label label1;
         private Label label2;
-        private ComboBox comboBox2;
+        private ComboBox cmbType;
     }
 }
