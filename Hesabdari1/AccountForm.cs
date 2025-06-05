@@ -186,15 +186,29 @@ namespace Hesabdari1
             cmbCur.SelectedIndex = 3;
             cmbType.SelectedIndex = 2;
 
-            string[] lastDate = listTransactions.Items[^1].SubItems[colDate.Index].Text.Split("/");
             PersianCalendar cal = new PersianCalendar();
             DateTime today = DateTime.Now;
             txtDayTo.Text = cal.GetDayOfMonth(today).ToString();
             txtMonthTo.Text = cal.GetMonth(today).ToString();
             txtYearTo.Text = cal.GetYear(today).ToString();
-            txtDayFrom.Text = lastDate[2].ToString();
-            txtMonthFrom.Text = lastDate[1].ToString();
-            txtYearFrom.Text = lastDate[0].ToString();
+
+            // Set default date range to last transaction date or today
+            if (listTransactions.Items.Count > 0)
+            {
+                // Get the last transaction date from the list
+                string[] lastDate = listTransactions.Items[^1].SubItems[colDate.Index].Text.Split("/");
+                txtDayFrom.Text = lastDate[2].ToString();
+                txtMonthFrom.Text = lastDate[1].ToString();
+                txtYearFrom.Text = lastDate[0].ToString();
+            }
+            else
+            {
+                // If no transactions, set to today
+                txtDayFrom.Text = cal.GetDayOfMonth(today).ToString();
+                txtMonthFrom.Text = cal.GetMonth(today).ToString();
+                txtYearFrom.Text = cal.GetYear(today).ToString();
+            }
+            
 
             lblToman.Text = "";
             lblGold.Text = "";

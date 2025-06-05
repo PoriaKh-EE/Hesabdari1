@@ -6,7 +6,15 @@
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>False</UseWPF>
+    <AutoGenerateBindingRedirects>False</AutoGenerateBindingRedirects>
+    <StartupObject></StartupObject>
+    <ApplicationIcon>money_penny_dollar_coin_payment_icon_266523.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="money_penny_dollar_coin_payment_icon_266523.ico" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="EPPlus" Version="8.0.5" />
