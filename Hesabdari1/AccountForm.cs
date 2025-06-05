@@ -60,7 +60,7 @@ namespace Hesabdari1
             // Simple way to get input from user
             return Microsoft.VisualBasic.Interaction.InputBox(message, "ورود اطلاعات", "");
         }
-        
+
         private void pictureBox1_Click(object sender, EventArgs e)
         {
             try
@@ -167,7 +167,7 @@ namespace Hesabdari1
             {
                 var item = new ListViewItem(tx.Date.ToString());
                 item.SubItems.Add(tx.Type);
-                item.SubItems.Add(tx.Amount.ToString("N0"));
+                item.SubItems.Add(tx.Amount.ToString(tx.Currency == "تومان" ? "N0" : "N2"));
                 item.SubItems.Add(tx.Currency);
                 item.SubItems.Add(tx.Description);
                 item.Tag = tx.Id;
@@ -185,6 +185,20 @@ namespace Hesabdari1
             reloadTransactions();
             cmbCur.SelectedIndex = 3;
             cmbType.SelectedIndex = 2;
+
+            string[] lastDate = listTransactions.Items[^1].SubItems[colDate.Index].Text.Split("/");
+            PersianCalendar cal = new PersianCalendar();
+            DateTime today = DateTime.Now;
+            txtDayTo.Text = cal.GetDayOfMonth(today).ToString();
+            txtMonthTo.Text = cal.GetMonth(today).ToString();
+            txtYearTo.Text = cal.GetYear(today).ToString();
+            txtDayFrom.Text = lastDate[2].ToString();
+            txtMonthFrom.Text = lastDate[1].ToString();
+            txtYearFrom.Text = lastDate[0].ToString();
+
+            lblToman.Text = "";
+            lblGold.Text = "";
+            lblDollar.Text = "";
         }
 
         private void listTransactions_SelectedIndexChanged(object sender, EventArgs e)
@@ -241,5 +255,116 @@ namespace Hesabdari1
             reloadTransactions();
         }
 
+        private void textBox1_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnDate_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                int dayFrom = Convert.ToInt32(txtDayFrom.Text);
+                int dayTo = Convert.ToInt32(txtDayTo.Text);
+                int monthFrom = Convert.ToInt32(txtMonthFrom.Text);
+                int monthTo = Convert.ToInt32(txtMonthTo.Text);
+                int yearFrom = Convert.ToInt32(txtYearFrom.Text);
+                int yearTo = Convert.ToInt32(txtYearTo.Text);
+
+                if (!TransactionForm.IsValidPersianDate(yearFrom, monthFrom, dayFrom) ||
+                    !TransactionForm.IsValidPersianDate(yearTo, monthTo, dayTo))
+                {
+                    MessageBox.Show("تاریخ به درستی وارد نشده است!", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                decimal tomanAmount = 0, dollarAmount = 0, goldAmount = 0;
+
+                foreach (ListViewItem item in listTransactions.Items)
+                {
+                    if (item == null) continue;
+
+                    string[] dateParts = item.SubItems[colDate.Index].Text.Split('/');
+                    if (dateParts.Length != 3) continue;
+
+                    int itemYear = Convert.ToInt32(dateParts[0]);
+                    int itemMonth = Convert.ToInt32(dateParts[1]);
+                    int itemDay = Convert.ToInt32(dateParts[2]);
+
+                    // Skip if outside date range
+                    if (itemYear < yearFrom || itemYear > yearTo) continue;
+                    if (itemYear == yearFrom && itemMonth < monthFrom) continue;
+                    if (itemYear == yearFrom && itemMonth == monthFrom && itemDay < dayFrom) continue;
+                    if (itemYear == yearTo && itemMonth > monthTo) continue;
+                    if (itemYear == yearTo && itemMonth == monthTo && itemDay > dayTo) continue;
+
+                    string type = item.SubItems[colType.Index].Text;
+                    string cur = item.SubItems[colCur.Index].Text;
+                    decimal amount = decimal.Parse(item.SubItems[colAmount.Index].Text.Replace(",", ""));
+
+                    decimal multiplier = (type == "بدهی" ? 1 : -1);
+
+                    switch (cur)
+                    {
+                        case "تومان":
+                            tomanAmount += amount * multiplier;
+                            break;
+                        case "دلار":
+                            dollarAmount += amount * multiplier;
+                            break;
+                        case "طلا":
+                            goldAmount += amount * multiplier;
+                            break;
+                    }
+                }
+
+                // Update UI with formatted values
+                UpdateAmountDisplay(txtDollar, lblDollar, dollarAmount, "N2");
+                UpdateAmountDisplay(txtToman, lblToman, tomanAmount, "N0");
+                UpdateAmountDisplay(txtGold, lblGold, goldAmount, "N2");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"خطا در پردازش اطلاعات: {ex.Message}", "خطا",
+                                MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void UpdateAmountDisplay(TextBox amountBox, Label typeLabel, decimal amount, string format)
+        {
+            if (amount == 0)
+            {
+                amountBox.Text = "-";
+                typeLabel.Text = "";
+            }
+            else
+            {
+                amountBox.Text = Math.Abs(amount).ToString(format);
+                typeLabel.Text = amount > 0 ? "بدهی" : "بستانکار";
+
+                // Optional: Set color based on debt/credit
+                typeLabel.ForeColor = amount > 0 ? Color.Red : Color.Green;
+            }
+        }
+
+        private void ValidateNumericInput(object sender, KeyPressEventArgs e)
+        {
+            // Allow digits (0-9) and backspace
+            if (!char.IsDigit(e.KeyChar) && e.KeyChar != '\b')
+            {
+                e.Handled = true; // Block the input
+            }
+
+            // Optional: Limit length (e.g., 2 digits for day/month, 4 for year)
+            TextBox textBox = (TextBox)sender;
+            if (char.IsDigit(e.KeyChar) && e.KeyChar != '\b')
+            {
+                int maxLength = (textBox.Name.Contains("Year")) ? 4 : 2;
+                if (textBox.Text.Length >= maxLength && textBox.SelectedText.Length == 0)
+                {
+                    e.Handled = true;
+                }
+            }
+        }
     }
 }

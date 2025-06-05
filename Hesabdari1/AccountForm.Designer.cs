@@ -32,6 +32,29 @@
             label1 = new Label();
             label2 = new Label();
             cmbType = new ComboBox();
+            label3 = new Label();
+            label4 = new Label();
+            label5 = new Label();
+            label6 = new Label();
+            txtToman = new TextBox();
+            txtDollar = new TextBox();
+            txtGold = new TextBox();
+            lblToman = new Label();
+            lblDollar = new Label();
+            lblGold = new Label();
+            label10 = new Label();
+            label11 = new Label();
+            txtDayFrom = new TextBox();
+            txtMonthFrom = new TextBox();
+            txtYearFrom = new TextBox();
+            label12 = new Label();
+            label13 = new Label();
+            label14 = new Label();
+            label15 = new Label();
+            txtYearTo = new TextBox();
+            txtMonthTo = new TextBox();
+            txtDayTo = new TextBox();
+            btnDate = new Button();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             SuspendLayout();
             // 
@@ -56,7 +79,7 @@
             listTransactions.Name = "listTransactions";
             listTransactions.RightToLeft = RightToLeft.Yes;
             listTransactions.RightToLeftLayout = true;
-            listTransactions.Size = new Size(1345, 378);
+            listTransactions.Size = new Size(1345, 394);
             listTransactions.TabIndex = 1;
             listTransactions.UseCompatibleStateImageBehavior = false;
             listTransactions.View = View.Details;
@@ -117,7 +140,7 @@
             // btnSave
             // 
             btnSave.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
-            btnSave.Location = new Point(1237, 506);
+            btnSave.Location = new Point(1237, 502);
             btnSave.Name = "btnSave";
             btnSave.Size = new Size(120, 40);
             btnSave.TabIndex = 4;
@@ -131,7 +154,7 @@
             pictureBox1.BorderStyle = BorderStyle.FixedSingle;
             pictureBox1.Cursor = Cursors.Hand;
             pictureBox1.Image = (Image)resources.GetObject("pictureBox1.Image");
-            pictureBox1.Location = new Point(1179, 486);
+            pictureBox1.Location = new Point(1305, -2);
             pictureBox1.Name = "pictureBox1";
             pictureBox1.Size = new Size(52, 56);
             pictureBox1.SizeMode = PictureBoxSizeMode.AutoSize;
@@ -191,12 +214,250 @@
             cmbType.TabIndex = 10;
             cmbType.SelectedIndexChanged += cmbType_SelectedIndexChanged;
             // 
+            // label3
+            // 
+            label3.AutoSize = true;
+            label3.Location = new Point(1161, 460);
+            label3.Name = "label3";
+            label3.Size = new Size(67, 23);
+            label3.TabIndex = 12;
+            label3.Text = "تراز حساب:";
+            // 
+            // label4
+            // 
+            label4.AutoSize = true;
+            label4.Font = new Font("B Nazanin", 15.75F, FontStyle.Bold, GraphicsUnit.Point, 178);
+            label4.Location = new Point(1074, 460);
+            label4.Name = "label4";
+            label4.Size = new Size(59, 33);
+            label4.TabIndex = 13;
+            label4.Text = "تومان:";
+            // 
+            // label5
+            // 
+            label5.AutoSize = true;
+            label5.Font = new Font("B Nazanin", 15.75F, FontStyle.Bold, GraphicsUnit.Point, 178);
+            label5.Location = new Point(907, 460);
+            label5.Name = "label5";
+            label5.Size = new Size(47, 33);
+            label5.TabIndex = 14;
+            label5.Text = "دلار:";
+            // 
+            // label6
+            // 
+            label6.AutoSize = true;
+            label6.Font = new Font("B Nazanin", 15.75F, FontStyle.Bold, GraphicsUnit.Point, 178);
+            label6.Location = new Point(721, 460);
+            label6.Name = "label6";
+            label6.Size = new Size(42, 33);
+            label6.TabIndex = 15;
+            label6.Text = "طلا:";
+            // 
+            // txtToman
+            // 
+            txtToman.Font = new Font("B Nazanin", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 178);
+            txtToman.Location = new Point(977, 488);
+            txtToman.Name = "txtToman";
+            txtToman.ReadOnly = true;
+            txtToman.Size = new Size(152, 38);
+            txtToman.TabIndex = 16;
+            txtToman.TextChanged += textBox1_TextChanged;
+            // 
+            // txtDollar
+            // 
+            txtDollar.Font = new Font("B Nazanin", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 178);
+            txtDollar.Location = new Point(802, 488);
+            txtDollar.Name = "txtDollar";
+            txtDollar.ReadOnly = true;
+            txtDollar.Size = new Size(152, 38);
+            txtDollar.TabIndex = 17;
+            // 
+            // txtGold
+            // 
+            txtGold.Font = new Font("B Nazanin", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 178);
+            txtGold.Location = new Point(608, 488);
+            txtGold.Name = "txtGold";
+            txtGold.ReadOnly = true;
+            txtGold.Size = new Size(152, 38);
+            txtGold.TabIndex = 18;
+            // 
+            // lblToman
+            // 
+            lblToman.AutoSize = true;
+            lblToman.Location = new Point(1076, 528);
+            lblToman.Name = "lblToman";
+            lblToman.Size = new Size(53, 23);
+            lblToman.TabIndex = 19;
+            lblToman.Text = "label7";
+            // 
+            // lblDollar
+            // 
+            lblDollar.AutoSize = true;
+            lblDollar.Location = new Point(901, 528);
+            lblDollar.Name = "lblDollar";
+            lblDollar.Size = new Size(53, 23);
+            lblDollar.TabIndex = 20;
+            lblDollar.Text = "label8";
+            // 
+            // lblGold
+            // 
+            lblGold.AutoSize = true;
+            lblGold.Location = new Point(707, 528);
+            lblGold.Name = "lblGold";
+            lblGold.Size = new Size(52, 23);
+            lblGold.TabIndex = 21;
+            lblGold.Text = "label9";
+            // 
+            // label10
+            // 
+            label10.AutoSize = true;
+            label10.Font = new Font("B Nazanin", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 178);
+            label10.Location = new Point(535, 462);
+            label10.Name = "label10";
+            label10.Size = new Size(67, 30);
+            label10.TabIndex = 22;
+            label10.Text = "تاریخ از:";
+            // 
+            // label11
+            // 
+            label11.AutoSize = true;
+            label11.Font = new Font("B Nazanin", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 178);
+            label11.Location = new Point(535, 506);
+            label11.Name = "label11";
+            label11.Size = new Size(66, 30);
+            label11.TabIndex = 23;
+            label11.Text = "تاریخ تا:";
+            // 
+            // txtDayFrom
+            // 
+            txtDayFrom.Font = new Font("B Nazanin", 12F, FontStyle.Bold, GraphicsUnit.Point, 178);
+            txtDayFrom.Location = new Point(487, 466);
+            txtDayFrom.Name = "txtDayFrom";
+            txtDayFrom.Size = new Size(42, 33);
+            txtDayFrom.TabIndex = 24;
+            txtDayFrom.KeyPress += ValidateNumericInput;
+            // 
+            // txtMonthFrom
+            // 
+            txtMonthFrom.Font = new Font("B Nazanin", 12F, FontStyle.Bold, GraphicsUnit.Point, 178);
+            txtMonthFrom.Location = new Point(420, 466);
+            txtMonthFrom.Name = "txtMonthFrom";
+            txtMonthFrom.Size = new Size(42, 33);
+            txtMonthFrom.TabIndex = 25;
+            txtMonthFrom.KeyPress += ValidateNumericInput;
+            // 
+            // txtYearFrom
+            // 
+            txtYearFrom.Font = new Font("B Nazanin", 12F, FontStyle.Bold, GraphicsUnit.Point, 178);
+            txtYearFrom.Location = new Point(326, 466);
+            txtYearFrom.Name = "txtYearFrom";
+            txtYearFrom.Size = new Size(72, 33);
+            txtYearFrom.TabIndex = 26;
+            txtYearFrom.KeyPress += ValidateNumericInput;
+            // 
+            // label12
+            // 
+            label12.AutoSize = true;
+            label12.Location = new Point(467, 472);
+            label12.Name = "label12";
+            label12.Size = new Size(14, 23);
+            label12.TabIndex = 30;
+            label12.Text = "/";
+            // 
+            // label13
+            // 
+            label13.AutoSize = true;
+            label13.Location = new Point(400, 472);
+            label13.Name = "label13";
+            label13.Size = new Size(14, 23);
+            label13.TabIndex = 31;
+            label13.Text = "/";
+            // 
+            // label14
+            // 
+            label14.AutoSize = true;
+            label14.Location = new Point(400, 512);
+            label14.Name = "label14";
+            label14.Size = new Size(14, 23);
+            label14.TabIndex = 36;
+            label14.Text = "/";
+            // 
+            // label15
+            // 
+            label15.AutoSize = true;
+            label15.Location = new Point(467, 512);
+            label15.Name = "label15";
+            label15.Size = new Size(14, 23);
+            label15.TabIndex = 35;
+            label15.Text = "/";
+            // 
+            // txtYearTo
+            // 
+            txtYearTo.Font = new Font("B Nazanin", 12F, FontStyle.Bold, GraphicsUnit.Point, 178);
+            txtYearTo.Location = new Point(326, 506);
+            txtYearTo.Name = "txtYearTo";
+            txtYearTo.Size = new Size(72, 33);
+            txtYearTo.TabIndex = 34;
+            txtYearTo.KeyPress += ValidateNumericInput;
+            // 
+            // txtMonthTo
+            // 
+            txtMonthTo.Font = new Font("B Nazanin", 12F, FontStyle.Bold, GraphicsUnit.Point, 178);
+            txtMonthTo.Location = new Point(420, 506);
+            txtMonthTo.Name = "txtMonthTo";
+            txtMonthTo.Size = new Size(42, 33);
+            txtMonthTo.TabIndex = 33;
+            txtMonthTo.KeyPress += ValidateNumericInput;
+            // 
+            // txtDayTo
+            // 
+            txtDayTo.Font = new Font("B Nazanin", 12F, FontStyle.Bold, GraphicsUnit.Point, 178);
+            txtDayTo.Location = new Point(487, 506);
+            txtDayTo.Name = "txtDayTo";
+            txtDayTo.Size = new Size(42, 33);
+            txtDayTo.TabIndex = 32;
+            txtDayTo.KeyPress += ValidateNumericInput;
+            // 
+            // btnDate
+            // 
+            btnDate.Font = new Font("B Nazanin", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 178);
+            btnDate.Location = new Point(279, 460);
+            btnDate.Name = "btnDate";
+            btnDate.Size = new Size(41, 86);
+            btnDate.TabIndex = 37;
+            btnDate.Text = "برو";
+            btnDate.UseVisualStyleBackColor = true;
+            btnDate.Click += btnDate_Click;
+            // 
             // AccountForm
             // 
             AutoScaleDimensions = new SizeF(9F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             AutoSize = true;
             ClientSize = new Size(1378, 554);
+            Controls.Add(btnDate);
+            Controls.Add(label14);
+            Controls.Add(label15);
+            Controls.Add(txtYearTo);
+            Controls.Add(txtMonthTo);
+            Controls.Add(txtDayTo);
+            Controls.Add(label13);
+            Controls.Add(label12);
+            Controls.Add(txtYearFrom);
+            Controls.Add(txtMonthFrom);
+            Controls.Add(txtDayFrom);
+            Controls.Add(label11);
+            Controls.Add(label10);
+            Controls.Add(lblGold);
+            Controls.Add(lblDollar);
+            Controls.Add(lblToman);
+            Controls.Add(txtGold);
+            Controls.Add(txtDollar);
+            Controls.Add(txtToman);
+            Controls.Add(label6);
+            Controls.Add(label5);
+            Controls.Add(label4);
+            Controls.Add(label3);
             Controls.Add(label2);
             Controls.Add(cmbType);
             Controls.Add(label1);
@@ -239,5 +500,28 @@
         private Label label1;
         private Label label2;
         private ComboBox cmbType;
+        private Label label3;
+        private Label label4;
+        private Label label5;
+        private Label label6;
+        private TextBox txtToman;
+        private TextBox txtDollar;
+        private TextBox txtGold;
+        private Label lblToman;
+        private Label lblDollar;
+        private Label lblGold;
+        private Label label10;
+        private Label label11;
+        private TextBox txtDayFrom;
+        private TextBox txtMonthFrom;
+        private TextBox txtYearFrom;
+        private Label label12;
+        private Label label13;
+        private Label label14;
+        private Label label15;
+        private TextBox txtYearTo;
+        private TextBox txtMonthTo;
+        private TextBox txtDayTo;
+        private Button btnDate;
     }
 }

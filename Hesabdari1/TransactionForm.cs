@@ -24,7 +24,7 @@ namespace Hesabdari1
             TransactionId = transactionId;
         }
 
-        static bool IsValidPersianDate(int year, int month, int day)
+        public static bool IsValidPersianDate(int year, int month, int day)
         {
             PersianCalendar pc = new();
 
@@ -93,9 +93,37 @@ namespace Hesabdari1
 
         private void txtAmount_KeyPress(object sender, KeyPressEventArgs e)
         {
-            // Allow digits, backspace, and decimal point
-            if (!char.IsDigit(e.KeyChar) && e.KeyChar != '\b')
+            TextBox textBox = (TextBox)sender;
+            string currentText = textBox.Text;
+            int cursorPos = textBox.SelectionStart;
+            bool hasDecimal = currentText.Contains('.');
+
+            // Allow: digits (0-9), backspace, and single decimal point
+            if (!char.IsDigit(e.KeyChar) && e.KeyChar != '\b' && e.KeyChar != '.')
             {
+                e.Handled = true;
+                return;
+            }
+
+            // Decimal point rules
+            if (e.KeyChar == '.')
+            {
+                // Prevent if:
+                // - Already has a decimal point
+                // - At start of text (can't start with .)
+                // - Empty text box
+                if (hasDecimal || cursorPos == 0 || string.IsNullOrEmpty(currentText))
+                {
+                    e.Handled = true;
+                    return;
+                }
+            }
+
+            // Prevent leading zeros (e.g., "0123" → "123")
+            if (char.IsDigit(e.KeyChar) && cursorPos == 0 && currentText.Length > 0 && currentText[0] == '0' && !hasDecimal)
+            {
+                textBox.Text = e.KeyChar.ToString() + currentText.Substring(1);
+                textBox.SelectionStart = 1;
                 e.Handled = true;
                 return;
             }
@@ -106,7 +134,7 @@ namespace Hesabdari1
             // Format when leaving the textbox
             if (decimal.TryParse(txtAmount.Text, out decimal amount))
             {
-                txtAmount.Text = amount.ToString("N0");
+                txtAmount.Text = amount.ToString("N2");
             }
             else
             {
@@ -139,7 +167,7 @@ namespace Hesabdari1
                 Models.Transaction tx = Database.GetTransactionById(TransactionId);
                 if (tx != null)
                 {
-                    txtAmount.Text = tx.Amount.ToString("N0");
+                    txtAmount.Text = tx.Amount.ToString("N2");
                     cmbCurrency.Text = tx.Currency;
                     cmbType.Text = tx.Type;
                     txtDesc.Text = tx.Description;
