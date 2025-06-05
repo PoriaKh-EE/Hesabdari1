@@ -78,39 +78,105 @@ namespace Hesabdari1
                     {
                         ExcelWorksheet worksheet = excelPackage.Workbook.Worksheets.Add("Transactions");
 
+                        // Write person info
+                        int rowIndex = 1;
+                        worksheet.Cells[rowIndex, 2].Value = ":نام شخص";
+                        worksheet.Cells[rowIndex, 2].Style.Font.Bold = true;
+                        worksheet.Cells[rowIndex, 1].Value = Person.Name;
+                        rowIndex++;
+
+                        if (!string.IsNullOrEmpty(Person.Phone))
+                        {
+                            worksheet.Cells[rowIndex, 2].Value = ":تلفن";
+                            worksheet.Cells[rowIndex, 2].Style.Font.Bold = true;
+                            worksheet.Cells[rowIndex, 1].Value = Person.Phone;
+                            rowIndex++;
+                        }
+                        rowIndex++; // Add blank row
+
                         // Write column headers
                         for (int col = 0; col < listTransactions.Columns.Count; col++)
                         {
-                            worksheet.Cells[1, col + 1].Value = listTransactions.Columns[col].Text;
-                            worksheet.Cells[1, col + 1].Style.Font.Bold = true;
+                            worksheet.Cells[rowIndex, col + 1].Value = listTransactions.Columns[col].Text;
+                            worksheet.Cells[rowIndex, col + 1].Style.Font.Bold = true;
                         }
+                        int headerRow = rowIndex;
+                        rowIndex++;
+
+                        // Create dictionary to store currency totals
+                        Dictionary<string, decimal> currencyTotals = new Dictionary<string, decimal>();
 
                         // Write data rows
-                        for (int row = 0; row < listTransactions.Items.Count; row++)
+                        for (int i = 0; i < listTransactions.Items.Count; i++)
                         {
+                            ListViewItem item = listTransactions.Items[i];
                             for (int col = 0; col < listTransactions.Columns.Count; col++)
                             {
-                                string cellValue = listTransactions.Items[row].SubItems[col].Text;
+                                string cellValue = item.SubItems[col].Text;
 
-                                // Special handling for Amount column (assuming it's colAmount)
-                                if (listTransactions.Columns[col] == colAmount) // Replace with your actual amount column
+                                // Special handling for Amount column
+                                if (listTransactions.Columns[col] == colAmount)
                                 {
                                     // Remove thousands separators and parse as decimal
                                     if (decimal.TryParse(cellValue.Replace(",", ""), out decimal amount))
                                     {
-                                        worksheet.Cells[row + 2, col + 1].Value = amount;
-                                        // Set number format to prevent comma separation
-                                        worksheet.Cells[row + 2, col + 1].Style.Numberformat.Format = "0";
+                                        worksheet.Cells[rowIndex, col + 1].Value = amount;
+
+                                        // Determine multiplier based on transaction type
+                                        string type = item.SubItems[colType.Index].Text;
+                                        decimal multiplier = (type == "بدهی" ? 1 : -1);
+                                        decimal signedAmount = amount * multiplier;
+
+                                        // Update currency total
+                                        string currency = item.SubItems[colCur.Index].Text;
+                                        if (currencyTotals.ContainsKey(currency))
+                                            currencyTotals[currency] += signedAmount;
+                                        else
+                                            currencyTotals[currency] = signedAmount;
+
+                                        // Set number format
+                                        if (currency == "تومان")
+                                            worksheet.Cells[rowIndex, col + 1].Style.Numberformat.Format = "#,##0";
+                                        else
+                                            worksheet.Cells[rowIndex, col + 1].Style.Numberformat.Format = "#,##0.00";
                                     }
                                     else
                                     {
-                                        worksheet.Cells[row + 2, col + 1].Value = cellValue;
+                                        worksheet.Cells[rowIndex, col + 1].Value = cellValue;
                                     }
                                 }
                                 else
                                 {
-                                    worksheet.Cells[row + 2, col + 1].Value = cellValue;
+                                    worksheet.Cells[rowIndex, col + 1].Value = cellValue;
                                 }
+                            }
+                            rowIndex++;
+                        }
+
+                        // Write currency totals if any exist
+                        if (currencyTotals.Count > 0)
+                        {
+                            rowIndex++; // Add blank row before totals
+
+                            foreach (var currency in currencyTotals.Keys)
+                            {
+                                decimal total = currencyTotals[currency];
+
+                                // Write currency label
+                                worksheet.Cells[rowIndex, colAmount.Index + 2].Value = $"جمع {currency}:";
+                                worksheet.Cells[rowIndex, colAmount.Index + 2].Style.Font.Bold = true;
+
+                                // Write total value (use absolute value with sign indication)
+                                string amountText = Math.Abs(total).ToString(currency == "تومان" ? "N0" : "N2");
+                                string sign = total >= 0 ? " (بدهی)" : " (بستانکاری)";
+                                worksheet.Cells[rowIndex, colAmount.Index + 1].Value = $"{amountText}{sign}";
+
+                                // Format and style
+                                worksheet.Cells[rowIndex, colAmount.Index + 1].Style.Font.Bold = true;
+                                worksheet.Cells[rowIndex, colAmount.Index + 1].Style.HorizontalAlignment =
+                                    OfficeOpenXml.Style.ExcelHorizontalAlignment.Left;
+
+                                rowIndex++;
                             }
                         }
 
