@@ -79,7 +79,7 @@
             listTransactions.Name = "listTransactions";
             listTransactions.RightToLeft = RightToLeft.Yes;
             listTransactions.RightToLeftLayout = true;
-            listTransactions.Size = new Size(1345, 394);
+            listTransactions.Size = new Size(1216, 394);
             listTransactions.TabIndex = 1;
             listTransactions.UseCompatibleStateImageBehavior = false;
             listTransactions.View = View.Details;
@@ -140,7 +140,7 @@
             // btnSave
             // 
             btnSave.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
-            btnSave.Location = new Point(1237, 502);
+            btnSave.Location = new Point(1106, 506);
             btnSave.Name = "btnSave";
             btnSave.Size = new Size(120, 40);
             btnSave.TabIndex = 4;
@@ -154,7 +154,7 @@
             pictureBox1.BorderStyle = BorderStyle.FixedSingle;
             pictureBox1.Cursor = Cursors.Hand;
             pictureBox1.Image = (Image)resources.GetObject("pictureBox1.Image");
-            pictureBox1.Location = new Point(1305, -2);
+            pictureBox1.Location = new Point(1176, -2);
             pictureBox1.Name = "pictureBox1";
             pictureBox1.Size = new Size(52, 56);
             pictureBox1.SizeMode = PictureBoxSizeMode.AutoSize;
@@ -217,7 +217,7 @@
             // label3
             // 
             label3.AutoSize = true;
-            label3.Location = new Point(1161, 460);
+            label3.Location = new Point(1085, 466);
             label3.Name = "label3";
             label3.Size = new Size(67, 23);
             label3.TabIndex = 12;
@@ -227,7 +227,7 @@
             // 
             label4.AutoSize = true;
             label4.Font = new Font("B Nazanin", 15.75F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            label4.Location = new Point(1074, 460);
+            label4.Location = new Point(1020, 457);
             label4.Name = "label4";
             label4.Size = new Size(59, 33);
             label4.TabIndex = 13;
@@ -237,7 +237,7 @@
             // 
             label5.AutoSize = true;
             label5.Font = new Font("B Nazanin", 15.75F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            label5.Location = new Point(907, 460);
+            label5.Location = new Point(874, 457);
             label5.Name = "label5";
             label5.Size = new Size(47, 33);
             label5.TabIndex = 14;
@@ -247,7 +247,7 @@
             // 
             label6.AutoSize = true;
             label6.Font = new Font("B Nazanin", 15.75F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            label6.Location = new Point(721, 460);
+            label6.Location = new Point(721, 457);
             label6.Name = "label6";
             label6.Size = new Size(42, 33);
             label6.TabIndex = 15;
@@ -256,7 +256,7 @@
             // txtToman
             // 
             txtToman.Font = new Font("B Nazanin", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            txtToman.Location = new Point(977, 488);
+            txtToman.Location = new Point(927, 488);
             txtToman.Name = "txtToman";
             txtToman.ReadOnly = true;
             txtToman.Size = new Size(152, 38);
@@ -266,7 +266,7 @@
             // txtDollar
             // 
             txtDollar.Font = new Font("B Nazanin", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            txtDollar.Location = new Point(802, 488);
+            txtDollar.Location = new Point(769, 488);
             txtDollar.Name = "txtDollar";
             txtDollar.ReadOnly = true;
             txtDollar.Size = new Size(152, 38);
@@ -284,7 +284,7 @@
             // lblToman
             // 
             lblToman.AutoSize = true;
-            lblToman.Location = new Point(1076, 528);
+            lblToman.Location = new Point(1026, 528);
             lblToman.Name = "lblToman";
             lblToman.Size = new Size(53, 23);
             lblToman.TabIndex = 19;
@@ -293,7 +293,7 @@
             // lblDollar
             // 
             lblDollar.AutoSize = true;
-            lblDollar.Location = new Point(901, 528);
+            lblDollar.Location = new Point(868, 528);
             lblDollar.Name = "lblDollar";
             lblDollar.Size = new Size(53, 23);
             lblDollar.TabIndex = 20;
@@ -302,7 +302,7 @@
             // lblGold
             // 
             lblGold.AutoSize = true;
-            lblGold.Location = new Point(707, 528);
+            lblGold.Location = new Point(708, 528);
             lblGold.Name = "lblGold";
             lblGold.Size = new Size(52, 23);
             lblGold.TabIndex = 21;
@@ -433,8 +433,8 @@
             // 
             AutoScaleDimensions = new SizeF(9F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            AutoSize = true;
-            ClientSize = new Size(1378, 554);
+            AutoSize = false;
+            ClientSize = new Size(1234, 554);
             Controls.Add(btnDate);
             Controls.Add(label14);
             Controls.Add(label15);
