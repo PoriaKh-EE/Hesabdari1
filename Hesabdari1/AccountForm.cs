@@ -267,19 +267,9 @@ namespace Hesabdari1
             txtMonthTo.Text = cal.GetMonth(today).ToString();
             txtYearTo.Text = cal.GetYear(today).ToString();
 
-            if (listTransactions.Items.Count > 0)
-            {
-                string[] lastDate = listTransactions.Items[^1].SubItems[colDate.Index].Text.Split("/");
-                txtDayFrom.Text = lastDate[2].ToString();
-                txtMonthFrom.Text = lastDate[1].ToString();
-                txtYearFrom.Text = lastDate[0].ToString();
-            }
-            else
-            {
-                txtDayFrom.Text = cal.GetDayOfMonth(today).ToString();
-                txtMonthFrom.Text = cal.GetMonth(today).ToString();
-                txtYearFrom.Text = cal.GetYear(today).ToString();
-            }
+            txtDayFrom.Text = "01";
+            txtMonthFrom.Text = "01";
+            txtYearFrom.Text = "1390";
 
             lblToman.Text = "";
             lblGold.Text = "";

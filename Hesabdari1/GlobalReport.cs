@@ -158,20 +158,20 @@ namespace Hesabdari1
                         worksheet.Cells[rowIndex, 1].Style.Font.Size = 14;
                         rowIndex++;
 
-                        worksheet.Cells[rowIndex, 1].Value = "ارز:";
-                        worksheet.Cells[rowIndex, 2].Value = Cur;
+                        worksheet.Cells[rowIndex, 2].Value = "ارز:";
+                        worksheet.Cells[rowIndex, 1].Value = Cur;
                         rowIndex++;
 
-                        worksheet.Cells[rowIndex, 1].Value = "بازه زمانی:";
-                        worksheet.Cells[rowIndex, 2].Value = All ? "تمام تاریخ ها" : $"{DateFrom} - {DateTo}";
+                        worksheet.Cells[rowIndex, 2].Value = "بازه زمانی:";
+                        worksheet.Cells[rowIndex, 1].Value = All ? "تمام تاریخ ها" : $"{DateFrom} - {DateTo}";
                         rowIndex++;
 
-                        worksheet.Cells[rowIndex, 1].Value = "تعداد تراکنش‌ها:";
-                        worksheet.Cells[rowIndex, 2].Value = lblNumTx.Text;
+                        worksheet.Cells[rowIndex, 2].Value = "تعداد تراکنش‌ها:";
+                        worksheet.Cells[rowIndex, 1].Value = lblNumTx.Text;
                         rowIndex++;
 
-                        worksheet.Cells[rowIndex, 1].Value = "جمع کل:";
-                        worksheet.Cells[rowIndex, 2].Value = lblSum.Text;
+                        worksheet.Cells[rowIndex, 2].Value = "جمع کل:";
+                        worksheet.Cells[rowIndex, 1].Value = lblSum.Text;
                         rowIndex += 2;
 
                         // Headers
