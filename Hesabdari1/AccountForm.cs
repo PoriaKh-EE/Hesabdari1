@@ -73,7 +73,7 @@ namespace Hesabdari1
                     Title = "Save Transactions as Excel",
                     FileName = $"{Person.Name}_Transactions_{DateTime.Now:yyyyMMdd}.xlsx"
                 };
-                ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+                ExcelPackage.License.SetNonCommercialPersonal("davai");
                 if (saveFileDialog.ShowDialog() == DialogResult.OK)
                 {
                     using (ExcelPackage excelPackage = new ExcelPackage())

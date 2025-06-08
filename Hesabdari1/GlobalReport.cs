@@ -1,4 +1,5 @@
 ﻿using Hesabdari1.Models;
+using OfficeOpenXml;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -18,7 +19,8 @@ namespace Hesabdari1
         private string Cur;
         private string DateFrom, DateTo;
         private bool Dones;
-
+        private int sortColumn = -1;
+        private SortOrder sortOrder = SortOrder.None; // Tracks the sort order
         public GlobalReport(string cur, bool all, bool dones, string dateFrom, string dateTo)
         {
             InitializeComponent();
@@ -28,6 +30,29 @@ namespace Hesabdari1
             Cur = cur;
             Dones = dones;
         }
+
+        private void ListPeople_ColumnClick(object sender, ColumnClickEventArgs e)
+        {
+            // Determine if the clicked column is already sorted
+            if (e.Column == sortColumn)
+            {
+                // Reverse the sort order
+                sortOrder = (sortOrder == SortOrder.Ascending) ? SortOrder.Descending : SortOrder.Ascending;
+            }
+            else
+            {
+                // Set new column and default to ascending
+                sortColumn = e.Column;
+                sortOrder = SortOrder.Ascending;
+            }
+
+            // Set the ListViewItemSorter property
+            listPeople.ListViewItemSorter = new ListViewItemComparer(e.Column, sortOrder);
+
+            // Perform the sort
+            listPeople.Sort();
+        }
+
 
         private void GlobalReport_Load(object sender, EventArgs e)
         {
@@ -51,7 +76,7 @@ namespace Hesabdari1
                     if (transaction.Currency == Cur)
                     {
                         if (transaction.Done && !Dones) continue;
-                        
+
 
                         bool TryParsePersianDate(string dateString, out DateTime result)
                         {
@@ -106,5 +131,95 @@ namespace Hesabdari1
         {
             Close();
         }
+
+        private void btnExport_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                SaveFileDialog saveFileDialog = new SaveFileDialog()
+                {
+                    Filter = "Excel Files|*.xlsx",
+                    Title = "Save Global Report",
+                    FileName = $"GlobalReport_{Cur}_{DateTime.Now:yyyyMMdd}.xlsx"
+                };
+
+                ExcelPackage.License.SetNonCommercialPersonal("davai");
+
+                if (saveFileDialog.ShowDialog() == DialogResult.OK)
+                {
+                    using (ExcelPackage excelPackage = new ExcelPackage())
+                    {
+                        ExcelWorksheet worksheet = excelPackage.Workbook.Worksheets.Add("Global Report");
+
+                        int rowIndex = 1;
+
+                        worksheet.Cells[rowIndex, 1].Value = "گزارش ارزی";
+                        worksheet.Cells[rowIndex, 1].Style.Font.Bold = true;
+                        worksheet.Cells[rowIndex, 1].Style.Font.Size = 14;
+                        rowIndex++;
+
+                        worksheet.Cells[rowIndex, 1].Value = "ارز:";
+                        worksheet.Cells[rowIndex, 2].Value = Cur;
+                        rowIndex++;
+
+                        worksheet.Cells[rowIndex, 1].Value = "بازه زمانی:";
+                        worksheet.Cells[rowIndex, 2].Value = All ? "تمام تاریخ ها" : $"{DateFrom} - {DateTo}";
+                        rowIndex++;
+
+                        worksheet.Cells[rowIndex, 1].Value = "تعداد تراکنش‌ها:";
+                        worksheet.Cells[rowIndex, 2].Value = lblNumTx.Text;
+                        rowIndex++;
+
+                        worksheet.Cells[rowIndex, 1].Value = "جمع کل:";
+                        worksheet.Cells[rowIndex, 2].Value = lblSum.Text;
+                        rowIndex += 2;
+
+                        // Headers
+                        for (int col = 0; col < listPeople.Columns.Count; col++)
+                        {
+                            worksheet.Cells[rowIndex, col + 1].Value = listPeople.Columns[col].Text;
+                            worksheet.Cells[rowIndex, col + 1].Style.Font.Bold = true;
+                            worksheet.Cells[rowIndex, col + 1].Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
+                            worksheet.Cells[rowIndex, col + 1].Style.Fill.BackgroundColor.SetColor(Color.LightGray);
+                        }
+                        rowIndex++;
+
+                        // Data Rows
+                        for (int i = 0; i < listPeople.Items.Count; i++)
+                        {
+                            ListViewItem item = listPeople.Items[i];
+                            for (int col = 0; col < item.SubItems.Count; col++)
+                            {
+                                string value = item.SubItems[col].Text;
+
+                                if (col == 2 && decimal.TryParse(value.Replace(",", ""), out decimal amount))
+                                {
+                                    worksheet.Cells[rowIndex, col + 1].Value = amount;
+                                    worksheet.Cells[rowIndex, col + 1].Style.Numberformat.Format =
+                                        Cur == "تومان" ? "#,##0" : "#,##0.00";
+                                }
+                                else
+                                {
+                                    worksheet.Cells[rowIndex, col + 1].Value = value;
+                                }
+                            }
+                            rowIndex++;
+                        }
+
+                        worksheet.Cells[worksheet.Dimension.Address].AutoFitColumns();
+                        excelPackage.SaveAs(new FileInfo(saveFileDialog.FileName));
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"خطا در خروجی گرفتن به Excel: {ex.Message}",
+                                "خطا",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Error);
+            }
+        }
+
     }
+
 }

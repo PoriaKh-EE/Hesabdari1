@@ -41,12 +41,13 @@
             lblDate = new Label();
             lblCur = new Label();
             lblSum = new Label();
+            btnExport = new Button();
             SuspendLayout();
             // 
             // lblTotal
             // 
             lblTotal.Font = new Font("B Nazanin", 20.25F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            lblTotal.Location = new Point(118, 525);
+            lblTotal.Location = new Point(118, 554);
             lblTotal.Name = "lblTotal";
             lblTotal.RightToLeft = RightToLeft.No;
             lblTotal.Size = new Size(128, 45);
@@ -57,7 +58,7 @@
             // btnCancel
             // 
             btnCancel.Font = new Font("B Nazanin", 12F, FontStyle.Bold);
-            btnCancel.Location = new Point(12, 535);
+            btnCancel.Location = new Point(12, 564);
             btnCancel.Name = "btnCancel";
             btnCancel.Size = new Size(100, 35);
             btnCancel.TabIndex = 28;
@@ -68,6 +69,7 @@
             // 
             listPeople.Columns.AddRange(new ColumnHeader[] { colName, colType, colAmount });
             listPeople.Font = new Font("B Nazanin", 13F, FontStyle.Bold);
+            listPeople.FullRowSelect = true;
             listPeople.GridLines = true;
             listPeople.Location = new Point(12, 138);
             listPeople.Name = "listPeople";
@@ -76,6 +78,7 @@
             listPeople.TabIndex = 29;
             listPeople.UseCompatibleStateImageBehavior = false;
             listPeople.View = View.Details;
+            listPeople.ColumnClick += ListPeople_ColumnClick;
             // 
             // colName
             // 
@@ -163,7 +166,7 @@
             // lblSum
             // 
             lblSum.Font = new Font("B Nazanin", 15.75F, FontStyle.Regular, GraphicsUnit.Point, 178);
-            lblSum.Location = new Point(216, 525);
+            lblSum.Location = new Point(216, 554);
             lblSum.Name = "lblSum";
             lblSum.RightToLeft = RightToLeft.No;
             lblSum.Size = new Size(248, 51);
@@ -171,11 +174,22 @@
             lblSum.Text = "9000000000 (بدهی)";
             lblSum.TextAlign = ContentAlignment.MiddleRight;
             // 
+            // btnExport
+            // 
+            btnExport.Font = new Font("B Nazanin", 12F, FontStyle.Bold);
+            btnExport.Location = new Point(12, 511);
+            btnExport.Name = "btnExport";
+            btnExport.Size = new Size(100, 35);
+            btnExport.TabIndex = 37;
+            btnExport.Text = "اکسل";
+            btnExport.Click += btnExport_Click;
+            // 
             // GlobalReport
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(467, 585);
+            ClientSize = new Size(467, 611);
+            Controls.Add(btnExport);
             Controls.Add(lblSum);
             Controls.Add(lblCur);
             Controls.Add(lblDate);
@@ -209,5 +223,6 @@
         private Label lblDate;
         private Label lblCur;
         private Label lblSum;
+        private Button btnExport;
     }
 }
