@@ -1,13 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 using System.Globalization;
+using System.Windows.Forms;
 
 namespace Hesabdari1
 {
@@ -21,76 +14,97 @@ namespace Hesabdari1
             PersonId = personId;
             TransactionId = transactionId;
             InitializeComponent();
-            TransactionId = transactionId;
         }
 
-        public static bool IsValidPersianDate(int year, int month, int day)
+        private void TransactionForm_Load(object sender, EventArgs e)
         {
-            PersianCalendar pc = new();
+            this.AcceptButton = btnSave;
+            this.CancelButton = btnCancel;
 
-            // Check if the month is valid (1 to 12)
-            if (month < 1 || month > 12 || year <= 0)
-                return false;
+            PersianCalendar cal = new PersianCalendar();
+            DateTime today = DateTime.Now;
 
-            // Get the number of days in the given month and year
-            int daysInMonth = pc.GetDaysInMonth(year, month);
+            txtDay.Text = cal.GetDayOfMonth(today).ToString();
+            txtMonth.Text = cal.GetMonth(today).ToString();
+            txtYear.Text = cal.GetYear(today).ToString();
+            cmbCurrency.SelectedIndex = 0;
+            cmbType.SelectedIndex = 0;
 
-            // Check if the day is valid
-            return day >= 1 && day <= daysInMonth && year > 0;
+            if (TransactionId >= 0)
+            {
+                var tx = Database.GetTransactionById(TransactionId);
+                if (tx != null)
+                {
+                    cmbCurrency.Text = tx.Currency;
+                    txtAmount.Text = tx.Amount.ToString(cmbCurrency.Text == "تومان" ? "N0" : "N2");
+                    cmbType.Text = tx.Type;
+                    txtDesc.Text = tx.Description;
+
+                    string[] dateParts = tx.Date.Split('/');
+                    txtYear.Text = dateParts[0];
+                    txtMonth.Text = dateParts[1];
+                    txtDay.Text = dateParts[2];
+                    checkDone.Checked = tx.Done;
+                }
+            }
         }
 
         private void btnSave_Click(object sender, EventArgs e)
         {
-            bool validAmount = decimal.TryParse(txtAmount.Text, out decimal amount);
-            if (!validAmount)
+            txtYear.BackColor = Color.White;
+            txtMonth.BackColor = Color.White;
+            txtDay.BackColor = Color.White;
+
+            string normalizedAmount = ConvertToEnglishDigits(txtAmount.Text);
+            if (!decimal.TryParse(normalizedAmount, out decimal amount))
             {
-                MessageBox.Show($"مقدار درست نمی باشد.");
+                txtAmount.BackColor = Color.MistyRose;
+                MessageBox.Show("مقدار درست نمی‌باشد.");
                 return;
             }
 
-            int day = Convert.ToInt32(txtDay.Text);
-            int month = Convert.ToInt32(txtMonth.Text);
             int year = Convert.ToInt32(txtYear.Text);
+            int month = Convert.ToInt32(txtMonth.Text);
+            int day = Convert.ToInt32(txtDay.Text);
 
             if (!IsValidPersianDate(year, month, day))
             {
-                MessageBox.Show($"تاریخ درست نمی باشد.");
+                txtYear.BackColor = Color.MistyRose;
+                txtMonth.BackColor = Color.MistyRose;
+                txtDay.BackColor = Color.MistyRose;
+                MessageBox.Show("تاریخ درست نمی‌باشد.");
                 return;
             }
 
             string currency = cmbCurrency.SelectedItem?.ToString() ?? "تومان";
             string type = cmbType.SelectedItem?.ToString() ?? "بدهی";
-            string description = txtDesc.Text.Trim();
+            string description = string.IsNullOrWhiteSpace(txtDesc.Text) ? "بدون توضیحات" : txtDesc.Text.Trim();
             bool done = checkDone.Checked;
-            if (string.IsNullOrEmpty(description))
+
+            var tx = new Models.Transaction
             {
-                description = "بدون توضیحات";
+                PersonId = PersonId,
+                Amount = (double)amount,
+                Date = $"{year}/{month:D2}/{day:D2}",
+                Type = type,
+                Description = description,
+                Currency = currency,
+                Done = done
+            };
+
+            bool success = TransactionId >= 0
+                ? Database.EditTransactionById(TransactionId, tx)
+                : Database.AddTransaction(tx);
+
+            if (!success)
+            {
+                MessageBox.Show("خطا در ثبت اطلاعات.");
             }
 
-            
-
-            // Create a new ListViewItem
-            Models.Transaction tx = new Models.Transaction() {PersonId = PersonId, Amount = (double)amount, Date = $"{year}/{month:D2}/{day:D2}", Type = type, Description = description, Currency = currency, Done = done };
-
-            if (TransactionId >= 0)
-            {
-                Database.EditTransactionById(TransactionId, tx);
-                Close();
-                return;
-            }
-
-            var suc = Database.AddTransaction(tx);
-            if (!suc)
-            {
-                MessageBox.Show("Error");
-            }
             Close();
         }
 
-        private void btnCancel_Click(object sender, EventArgs e)
-        {
-            this.Close();
-        }
+        private void btnCancel_Click(object sender, EventArgs e) => Close();
 
         private void txtAmount_KeyPress(object sender, KeyPressEventArgs e)
         {
@@ -99,20 +113,14 @@ namespace Hesabdari1
             int cursorPos = textBox.SelectionStart;
             bool hasDecimal = currentText.Contains('.');
 
-            // Allow: digits (0-9), backspace, and single decimal point
             if (!char.IsDigit(e.KeyChar) && e.KeyChar != '\b' && e.KeyChar != '.')
             {
                 e.Handled = true;
                 return;
             }
 
-            // Decimal point rules
             if (e.KeyChar == '.')
             {
-                // Prevent if:
-                // - Already has a decimal point
-                // - At start of text (can't start with .)
-                // - Empty text box
                 if (hasDecimal || cursorPos == 0 || string.IsNullOrEmpty(currentText))
                 {
                     e.Handled = true;
@@ -120,100 +128,68 @@ namespace Hesabdari1
                 }
             }
 
-            // Prevent leading zeros (e.g., "0123" → "123")
-            if (char.IsDigit(e.KeyChar) && cursorPos == 0 && currentText.Length > 0 && currentText[0] == '0' && !hasDecimal)
+            if (char.IsDigit(e.KeyChar) && cursorPos == 0 && currentText.StartsWith("0") && !hasDecimal)
             {
-                textBox.Text = e.KeyChar.ToString() + currentText.Substring(1);
+                textBox.Text = e.KeyChar + currentText.Substring(1);
                 textBox.SelectionStart = 1;
                 e.Handled = true;
-                return;
             }
         }
 
         private void txtAmount_Leave(object sender, EventArgs e)
         {
-            // Format when leaving the textbox
-            if (decimal.TryParse(txtAmount.Text, out decimal amount))
+            string normalized = ConvertToEnglishDigits(txtAmount.Text);
+
+            if (decimal.TryParse(normalized, out decimal amount))
             {
-                txtAmount.Text = amount.ToString("N2");
+                txtAmount.Text = amount.ToString(cmbCurrency.Text == "تومان" ? "N0" : "N2");
             }
             else
             {
-                txtAmount.Text = "0";
+                txtAmount.Text = cmbCurrency.Text == "تومان" ? "0" : "0.00";
             }
         }
 
-        private void label1_Click(object sender, EventArgs e)
+        private string ConvertToEnglishDigits(string input)
         {
+            if (string.IsNullOrWhiteSpace(input)) return "0";
 
-        }
+            char[] persianDigits = { '۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹' };
+            char[] arabicDigits = { '٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩' };
 
-        private void txtDay_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void TransactionForm_Load(object sender, EventArgs e)
-        {
-            PersianCalendar cal = new PersianCalendar();
-            DateTime today = DateTime.Now;
-            txtDay.Text = cal.GetDayOfMonth(today).ToString();
-            txtMonth.Text = cal.GetMonth(today).ToString();
-            txtYear.Text = cal.GetYear(today).ToString();
-            cmbCurrency.SelectedIndex = 0; // Default to "تومان"
-            cmbType.SelectedIndex = 0;
-
-            if (TransactionId >= 0)
+            for (int i = 0; i < 10; i++)
             {
-                Models.Transaction tx = Database.GetTransactionById(TransactionId);
-                if (tx != null)
-                {
-                    txtAmount.Text = tx.Amount.ToString("N2");
-                    cmbCurrency.Text = tx.Currency;
-                    cmbType.Text = tx.Type;
-                    txtDesc.Text = tx.Description;
-                    string[] dateParts = tx.Date.Split('/');
-                    txtDay.Text = dateParts[2];  // Day
-                    txtMonth.Text = dateParts[1]; // Month
-                    txtYear.Text = dateParts[0];  // Year
-                    checkDone.Checked = tx.Done;
-                }
+                input = input.Replace(persianDigits[i], (char)('0' + i));
+                input = input.Replace(arabicDigits[i], (char)('0' + i));
             }
+
+            return input;
         }
 
-        private void txtMonth_KeyPress(object sender, KeyPressEventArgs e)
+        public static bool IsValidPersianDate(int year, int month, int day)
         {
-            // Allow digits, backspace, and decimal point
+            if (month < 1 || month > 12 || year <= 0) return false;
+
+            PersianCalendar pc = new PersianCalendar();
+            int daysInMonth = pc.GetDaysInMonth(year, month);
+
+            return day >= 1 && day <= daysInMonth;
+        }
+
+        private void txtMonth_KeyPress(object sender, KeyPressEventArgs e) => OnlyAllowDigits(e);
+        private void txtDay_KeyPress(object sender, KeyPressEventArgs e) => OnlyAllowDigits(e);
+        private void txtYear_KeyPress(object sender, KeyPressEventArgs e) => OnlyAllowDigits(e);
+
+        private void OnlyAllowDigits(KeyPressEventArgs e)
+        {
             if (!char.IsDigit(e.KeyChar) && e.KeyChar != '\b')
             {
                 e.Handled = true;
-                return;
             }
         }
 
-        private void txtDay_KeyPress(object sender, KeyPressEventArgs e)
-        {
-            // Allow digits, backspace, and decimal point
-            if (!char.IsDigit(e.KeyChar) && e.KeyChar != '\b')
-            {
-                e.Handled = true;
-                return;
-            }
-        }
-
-        private void txtYear_KeyPress(object sender, KeyPressEventArgs e)
-        {
-            // Allow digits, backspace, and decimal point
-            if (!char.IsDigit(e.KeyChar) && e.KeyChar != '\b')
-            {
-                e.Handled = true;
-                return;
-            }
-        }
-
-        private void cmbCurrency_SelectedIndexChanged(object sender, EventArgs e)
-        {
-
-        }
+        private void cmbCurrency_SelectedIndexChanged(object sender, EventArgs e) { }
+        private void label1_Click(object sender, EventArgs e) { }
+        private void txtDay_TextChanged(object sender, EventArgs e) { }
     }
 }

@@ -1,4 +1,5 @@
-﻿namespace Hesabdari1
+﻿
+namespace Hesabdari1
 {
     partial class AccountForm
     {
@@ -88,6 +89,7 @@
             listTransactions.SelectedIndexChanged += listTransactions_SelectedIndexChanged;
             listTransactions.DoubleClick += ListTransactions_DoubleClick;
             listTransactions.MouseClick += listTransactions_MouseClick;
+            listTransactions.ColumnClick += listTransactions_ColumnClick; // Added ColumnClick event
             // 
             // colDate
             // 
@@ -510,14 +512,14 @@
 
         #endregion
 
-        private System.Windows.Forms.Label lblName;
-        private System.Windows.Forms.ListView listTransactions;
-        private System.Windows.Forms.ColumnHeader colDate;
-        private System.Windows.Forms.ColumnHeader colType;
-        private System.Windows.Forms.ColumnHeader colAmount;
-        private System.Windows.Forms.Button btnAdd;
-        private System.Windows.Forms.Button btnDelete;
-        private System.Windows.Forms.Button btnSave;
+        private Label lblName;
+        private ListView listTransactions;
+        private ColumnHeader colDate;
+        private ColumnHeader colType;
+        private ColumnHeader colAmount;
+        private Button btnAdd;
+        private Button btnDelete;
+        private Button btnSave;
         private ColumnHeader colDesc;
         private PictureBox pictureBox1;
         private ColumnHeader colCur;
@@ -551,9 +553,5 @@
         private TextBox txtDayTo;
         private Button btnDate;
         private Button btnRent;
-
-
     }
-
-
 }

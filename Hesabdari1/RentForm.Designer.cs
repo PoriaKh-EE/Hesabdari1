@@ -41,6 +41,8 @@ namespace Hesabdari1
             btnCancel = new Button();
             label1 = new Label();
             lblName = new Label();
+            lblDesc = new Label();
+            txtDesc = new TextBox();
             ((System.ComponentModel.ISupportInitialize)nudMonths).BeginInit();
             SuspendLayout();
             // 
@@ -56,7 +58,7 @@ namespace Hesabdari1
             // 
             // txtYear
             // 
-            txtYear.Location = new Point(269, 91);
+            txtYear.Location = new Point(296, 91);
             txtYear.Name = "txtYear";
             txtYear.RightToLeft = RightToLeft.No;
             txtYear.Size = new Size(80, 33);
@@ -66,7 +68,7 @@ namespace Hesabdari1
             // 
             // txtMonth
             // 
-            txtMonth.Location = new Point(187, 91);
+            txtMonth.Location = new Point(214, 91);
             txtMonth.Name = "txtMonth";
             txtMonth.RightToLeft = RightToLeft.No;
             txtMonth.Size = new Size(50, 33);
@@ -76,7 +78,7 @@ namespace Hesabdari1
             // 
             // txtDay
             // 
-            txtDay.Location = new Point(105, 91);
+            txtDay.Location = new Point(132, 91);
             txtDay.Name = "txtDay";
             txtDay.RightToLeft = RightToLeft.No;
             txtDay.Size = new Size(50, 33);
@@ -86,7 +88,7 @@ namespace Hesabdari1
             // 
             // lblSlash1
             // 
-            lblSlash1.Location = new Point(243, 92);
+            lblSlash1.Location = new Point(270, 92);
             lblSlash1.Name = "lblSlash1";
             lblSlash1.Size = new Size(20, 30);
             lblSlash1.TabIndex = 4;
@@ -95,7 +97,7 @@ namespace Hesabdari1
             // 
             // lblSlash2
             // 
-            lblSlash2.Location = new Point(161, 92);
+            lblSlash2.Location = new Point(188, 92);
             lblSlash2.Name = "lblSlash2";
             lblSlash2.Size = new Size(20, 30);
             lblSlash2.TabIndex = 5;
@@ -125,7 +127,7 @@ namespace Hesabdari1
             // 
             // btnProcess
             // 
-            btnProcess.Location = new Point(226, 217);
+            btnProcess.Location = new Point(226, 262);
             btnProcess.Name = "btnProcess";
             btnProcess.Size = new Size(150, 35);
             btnProcess.TabIndex = 8;
@@ -134,7 +136,7 @@ namespace Hesabdari1
             // 
             // btnCancel
             // 
-            btnCancel.Location = new Point(5, 217);
+            btnCancel.Location = new Point(5, 262);
             btnCancel.Name = "btnCancel";
             btnCancel.Size = new Size(150, 35);
             btnCancel.TabIndex = 9;
@@ -154,18 +156,39 @@ namespace Hesabdari1
             // lblName
             // 
             lblName.Font = new Font("B Nazanin", 20.25F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            lblName.Location = new Point(105, 9);
+            lblName.Location = new Point(116, 9);
             lblName.Name = "lblName";
             lblName.RightToLeft = RightToLeft.No;
-            lblName.Size = new Size(271, 56);
+            lblName.Size = new Size(260, 56);
             lblName.TabIndex = 11;
             lblName.Text = "-";
             lblName.TextAlign = ContentAlignment.MiddleRight;
             lblName.Click += label2_Click;
             // 
+            // lblDesc
+            // 
+            lblDesc.Font = new Font("B Nazanin", 18F, FontStyle.Bold, GraphicsUnit.Point, 178);
+            lblDesc.Location = new Point(5, 206);
+            lblDesc.Name = "lblDesc";
+            lblDesc.Size = new Size(105, 46);
+            lblDesc.TabIndex = 12;
+            lblDesc.Text = "توضیحات:";
+            lblDesc.TextAlign = ContentAlignment.MiddleRight;
+            // 
+            // txtDesc
+            // 
+            txtDesc.Font = new Font("B Nazanin", 12F, FontStyle.Bold);
+            txtDesc.Location = new Point(116, 215);
+            txtDesc.Name = "txtDesc";
+            txtDesc.RightToLeft = RightToLeft.Yes;
+            txtDesc.Size = new Size(260, 33);
+            txtDesc.TabIndex = 13;
+            // 
             // RentForm
             // 
-            ClientSize = new Size(388, 273);
+            ClientSize = new Size(388, 309);
+            Controls.Add(lblDesc);
+            Controls.Add(txtDesc);
             Controls.Add(lblName);
             Controls.Add(label1);
             Controls.Add(btnCancel);
@@ -196,6 +219,7 @@ namespace Hesabdari1
         {
             Models.Person person = Database.GetPersonById(PersonId);
             lblName.Text = person.Name;
+            txtDesc.Text = "اجاره";
         }
 
         private void txtDate_KeyPress(object sender, KeyPressEventArgs e)
@@ -254,11 +278,14 @@ namespace Hesabdari1
 
                 if (decimal.TryParse(input, out decimal amount) && amount >= 0)
                 {
-                    transactions.Add(new RentTransaction
+                    if (amount > 0)
                     {
-                        TransactionDate = persianDate,
-                        Amount = amount
-                    });
+                        transactions.Add(new RentTransaction
+                        {
+                            TransactionDate = persianDate,
+                            Amount = amount
+                        });
+                    }
                 }
                 else
                 {
@@ -270,7 +297,7 @@ namespace Hesabdari1
             foreach (var tx in transactions)
             {
                 // Assuming Database.AddTransaction is a method to add transactions to the database
-                Database.AddTransaction(new Models.Transaction { Amount = (double)tx.Amount, Date = tx.TransactionDate, Type = "بستانکاری", Currency = "تومان", PersonId = PersonId , Description = "اجاره"});
+                Database.AddTransaction(new Models.Transaction { Amount = (double)tx.Amount, Date = tx.TransactionDate, Type = "بستانکاری", Currency = "تومان", PersonId = PersonId , Description = txtDesc.Text});
             }
             AF.reloadTransactions();
             Close();
@@ -304,6 +331,8 @@ namespace Hesabdari1
         private Button btnCancel;
         private Label label1;
         private Label lblName;
+        private Label lblDesc;
+        private TextBox txtDesc;
     }
 
     public class RentTransaction

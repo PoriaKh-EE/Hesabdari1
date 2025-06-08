@@ -244,6 +244,17 @@
             StartPosition = FormStartPosition.CenterScreen;
             Text = "ثبت تراکنش";
             Load += TransactionForm_Load;
+            txtAmount.TabIndex = 0;
+            cmbCurrency.TabIndex = 1;
+            cmbType.TabIndex = 2;
+            txtDesc.TabIndex = 3;
+            txtDay.TabIndex = 4;
+            txtMonth.TabIndex = 5;
+            txtYear.TabIndex = 6;
+            checkDone.TabIndex = 7;
+            btnSave.TabIndex = 8;
+            btnCancel.TabIndex = 9;
+
             ResumeLayout(false);
             PerformLayout();
         }

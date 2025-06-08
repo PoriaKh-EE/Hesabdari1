@@ -9,11 +9,11 @@
     <UseWPF>False</UseWPF>
     <AutoGenerateBindingRedirects>False</AutoGenerateBindingRedirects>
     <StartupObject></StartupObject>
-    <ApplicationIcon>money_penny_dollar_coin_payment_icon_266523.ico</ApplicationIcon>
+    <ApplicationIcon>economics_accounting_investment_budget_money_finance_icon_266349.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Include="money_penny_dollar_coin_payment_icon_266523.ico" />
+    <Content Include="economics_accounting_investment_budget_money_finance_icon_266349.ico" />
   </ItemGroup>
 
   <ItemGroup>
