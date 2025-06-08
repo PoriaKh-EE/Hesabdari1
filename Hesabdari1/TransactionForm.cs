@@ -44,7 +44,7 @@ namespace Hesabdari1
             bool validAmount = decimal.TryParse(txtAmount.Text, out decimal amount);
             if (!validAmount)
             {
-                MessageBox.Show($"Error amount");
+                MessageBox.Show($"مقدار درست نمی باشد.");
                 return;
             }
 
@@ -54,7 +54,8 @@ namespace Hesabdari1
 
             if (!IsValidPersianDate(year, month, day))
             {
-                MessageBox.Show($"Error date");
+                MessageBox.Show($"تاریخ درست نمی باشد.");
+                return;
             }
 
             string currency = cmbCurrency.SelectedItem?.ToString() ?? "تومان";

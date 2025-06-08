@@ -10,10 +10,14 @@ namespace Hesabdari1
     {
         private List<RentTransaction> transactions = new List<RentTransaction>();
         private System.ComponentModel.IContainer components = null;
+        private int PersonId;
+        private AccountForm AF;
 
-        public RentForm()
+        public RentForm(int personId, AccountForm af)
         {
             InitializeComponent();
+            PersonId = personId;
+            AF = af;
         }
 
         protected override void Dispose(bool disposing)
@@ -34,23 +38,25 @@ namespace Hesabdari1
             lblMonths = new Label();
             nudMonths = new NumericUpDown();
             btnProcess = new Button();
-            dgvTransactions = new DataGridView();
+            btnCancel = new Button();
+            label1 = new Label();
+            lblName = new Label();
             ((System.ComponentModel.ISupportInitialize)nudMonths).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)dgvTransactions).BeginInit();
             SuspendLayout();
             // 
             // lblStartDate
             // 
-            lblStartDate.Location = new Point(-6, 21);
+            lblStartDate.Font = new Font("B Nazanin", 18F, FontStyle.Bold, GraphicsUnit.Point, 178);
+            lblStartDate.Location = new Point(-23, 82);
             lblStartDate.Name = "lblStartDate";
-            lblStartDate.Size = new Size(100, 30);
+            lblStartDate.Size = new Size(133, 47);
             lblStartDate.TabIndex = 0;
             lblStartDate.Text = "تاریخ شروع:";
             lblStartDate.TextAlign = ContentAlignment.MiddleRight;
             // 
             // txtYear
             // 
-            txtYear.Location = new Point(280, 20);
+            txtYear.Location = new Point(269, 91);
             txtYear.Name = "txtYear";
             txtYear.RightToLeft = RightToLeft.No;
             txtYear.Size = new Size(80, 33);
@@ -60,7 +66,7 @@ namespace Hesabdari1
             // 
             // txtMonth
             // 
-            txtMonth.Location = new Point(190, 20);
+            txtMonth.Location = new Point(187, 91);
             txtMonth.Name = "txtMonth";
             txtMonth.RightToLeft = RightToLeft.No;
             txtMonth.Size = new Size(50, 33);
@@ -70,7 +76,7 @@ namespace Hesabdari1
             // 
             // txtDay
             // 
-            txtDay.Location = new Point(100, 20);
+            txtDay.Location = new Point(105, 91);
             txtDay.Name = "txtDay";
             txtDay.RightToLeft = RightToLeft.No;
             txtDay.Size = new Size(50, 33);
@@ -80,7 +86,7 @@ namespace Hesabdari1
             // 
             // lblSlash1
             // 
-            lblSlash1.Location = new Point(260, 20);
+            lblSlash1.Location = new Point(243, 92);
             lblSlash1.Name = "lblSlash1";
             lblSlash1.Size = new Size(20, 30);
             lblSlash1.TabIndex = 4;
@@ -89,7 +95,7 @@ namespace Hesabdari1
             // 
             // lblSlash2
             // 
-            lblSlash2.Location = new Point(170, 20);
+            lblSlash2.Location = new Point(161, 92);
             lblSlash2.Name = "lblSlash2";
             lblSlash2.Size = new Size(20, 30);
             lblSlash2.TabIndex = 5;
@@ -98,16 +104,17 @@ namespace Hesabdari1
             // 
             // lblMonths
             // 
-            lblMonths.Location = new Point(-6, 63);
+            lblMonths.Font = new Font("B Nazanin", 18F, FontStyle.Bold, GraphicsUnit.Point, 178);
+            lblMonths.Location = new Point(-12, 156);
             lblMonths.Name = "lblMonths";
-            lblMonths.Size = new Size(100, 30);
+            lblMonths.Size = new Size(122, 38);
             lblMonths.TabIndex = 6;
             lblMonths.Text = "تعداد ماه‌ها:";
             lblMonths.TextAlign = ContentAlignment.MiddleRight;
             // 
             // nudMonths
             // 
-            nudMonths.Location = new Point(100, 63);
+            nudMonths.Location = new Point(116, 156);
             nudMonths.Maximum = new decimal(new int[] { 120, 0, 0, 0 });
             nudMonths.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
             nudMonths.Name = "nudMonths";
@@ -118,24 +125,50 @@ namespace Hesabdari1
             // 
             // btnProcess
             // 
-            btnProcess.Location = new Point(210, 61);
+            btnProcess.Location = new Point(226, 217);
             btnProcess.Name = "btnProcess";
             btnProcess.Size = new Size(150, 35);
             btnProcess.TabIndex = 8;
             btnProcess.Text = "پردازش تراکنش‌ها";
             btnProcess.Click += btnProcess_Click;
             // 
-            // dgvTransactions
+            // btnCancel
             // 
-            dgvTransactions.Location = new Point(20, 140);
-            dgvTransactions.Name = "dgvTransactions";
-            dgvTransactions.RightToLeft = RightToLeft.Yes;
-            dgvTransactions.Size = new Size(540, 200);
-            dgvTransactions.TabIndex = 9;
+            btnCancel.Location = new Point(5, 217);
+            btnCancel.Name = "btnCancel";
+            btnCancel.Size = new Size(150, 35);
+            btnCancel.TabIndex = 9;
+            btnCancel.Text = "لغو";
+            btnCancel.Click += btnCancel_Click;
+            // 
+            // label1
+            // 
+            label1.Font = new Font("B Nazanin", 20.25F, FontStyle.Bold, GraphicsUnit.Point, 178);
+            label1.Location = new Point(-23, 9);
+            label1.Name = "label1";
+            label1.Size = new Size(100, 56);
+            label1.TabIndex = 10;
+            label1.Text = "نام:";
+            label1.TextAlign = ContentAlignment.MiddleRight;
+            // 
+            // lblName
+            // 
+            lblName.Font = new Font("B Nazanin", 20.25F, FontStyle.Bold, GraphicsUnit.Point, 178);
+            lblName.Location = new Point(105, 9);
+            lblName.Name = "lblName";
+            lblName.RightToLeft = RightToLeft.No;
+            lblName.Size = new Size(271, 56);
+            lblName.TabIndex = 11;
+            lblName.Text = "-";
+            lblName.TextAlign = ContentAlignment.MiddleRight;
+            lblName.Click += label2_Click;
             // 
             // RentForm
             // 
-            ClientSize = new Size(584, 361);
+            ClientSize = new Size(388, 273);
+            Controls.Add(lblName);
+            Controls.Add(label1);
+            Controls.Add(btnCancel);
             Controls.Add(lblStartDate);
             Controls.Add(txtYear);
             Controls.Add(txtMonth);
@@ -145,7 +178,6 @@ namespace Hesabdari1
             Controls.Add(lblMonths);
             Controls.Add(nudMonths);
             Controls.Add(btnProcess);
-            Controls.Add(dgvTransactions);
             Font = new Font("B Nazanin", 12F, FontStyle.Bold);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -156,18 +188,14 @@ namespace Hesabdari1
             Text = "مدیریت تراکنش‌های اجاره";
             Load += RentForm_Load;
             ((System.ComponentModel.ISupportInitialize)nudMonths).EndInit();
-            ((System.ComponentModel.ISupportInitialize)dgvTransactions).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
 
         private void RentForm_Load(object sender, EventArgs e)
         {
-            // Ensure Persian font is applied
-            foreach (Control c in this.Controls)
-            {
-                c.Font = new Font("B Nazanin", 12F, FontStyle.Bold);
-            }
+            Models.Person person = Database.GetPersonById(PersonId);
+            lblName.Text = person.Name;
         }
 
         private void txtDate_KeyPress(object sender, KeyPressEventArgs e)
@@ -205,17 +233,24 @@ namespace Hesabdari1
             }
 
             transactions.Clear(); // Clear previous transactions
+            int startDay = day; // Store the initial day to use for subsequent months
 
             for (int i = 0; i < months; i++)
             {
-                DateTime transactionDate = startDate.AddMonths(i);
-                PersianCalendar pcDisplay = new PersianCalendar();
-                string persianDate = $"{pcDisplay.GetYear(transactionDate)}/{pcDisplay.GetMonth(transactionDate):D2}/{pcDisplay.GetDayOfMonth(transactionDate):D2}";
+                // Calculate the target year and month
+                int targetYear = year + ((month + i - 1) / 12);
+                int targetMonth = (month + i - 1) % 12 + 1;
+
+                // Determine the day: use startDay or the last day of the target month if startDay is too large
+                int daysInMonth = pc.GetDaysInMonth(targetYear, targetMonth);
+                int targetDay = Math.Min(startDay, daysInMonth);
+
+                string persianDate = $"{targetYear}/{targetMonth:D2}/{targetDay:D2}";
 
                 string input = Microsoft.VisualBasic.Interaction.InputBox(
                     $"مبلغ اجاره برای {persianDate} وارد کنید:",
                     "مبلغ اجاره",
-                    "0.00");
+                    "0");
 
                 if (decimal.TryParse(input, out decimal amount) && amount >= 0)
                 {
@@ -228,12 +263,17 @@ namespace Hesabdari1
                 else
                 {
                     MessageBox.Show("مبلغ نامعتبر است. تراکنش رد شد.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    break;
                 }
             }
 
-            // Refresh DataGridView
-            ((DataGridView)this.Controls["dgvTransactions"]).DataSource = null;
-            ((DataGridView)this.Controls["dgvTransactions"]).DataSource = transactions;
+            foreach (var tx in transactions)
+            {
+                // Assuming Database.AddTransaction is a method to add transactions to the database
+                Database.AddTransaction(new Models.Transaction { Amount = (double)tx.Amount, Date = tx.TransactionDate, Type = "بستانکاری", Currency = "تومان", PersonId = PersonId , Description = "اجاره"});
+            }
+            AF.reloadTransactions();
+            Close();
         }
 
         private bool IsValidPersianDate(int year, int month, int day)
@@ -261,7 +301,9 @@ namespace Hesabdari1
         private Label lblMonths;
         private NumericUpDown nudMonths;
         private Button btnProcess;
-        private DataGridView dgvTransactions;
+        private Button btnCancel;
+        private Label label1;
+        private Label lblName;
     }
 
     public class RentTransaction

@@ -21,8 +21,8 @@
             colDate = new ColumnHeader();
             colType = new ColumnHeader();
             colAmount = new ColumnHeader();
-            colDone = new ColumnHeader();
             colCur = new ColumnHeader();
+            colDone = new ColumnHeader();
             colDesc = new ColumnHeader();
             btnAdd = new Button();
             btnDelete = new Button();
@@ -87,6 +87,7 @@
             listTransactions.View = View.Details;
             listTransactions.SelectedIndexChanged += listTransactions_SelectedIndexChanged;
             listTransactions.DoubleClick += ListTransactions_DoubleClick;
+            listTransactions.MouseClick += listTransactions_MouseClick;
             // 
             // colDate
             // 
@@ -341,6 +342,7 @@
             txtDayFrom.Font = new Font("B Nazanin", 12F, FontStyle.Bold, GraphicsUnit.Point, 178);
             txtDayFrom.Location = new Point(487, 466);
             txtDayFrom.Name = "txtDayFrom";
+            txtDayFrom.RightToLeft = RightToLeft.No;
             txtDayFrom.Size = new Size(42, 33);
             txtDayFrom.TabIndex = 24;
             txtDayFrom.KeyPress += ValidateNumericInput;
@@ -350,6 +352,7 @@
             txtMonthFrom.Font = new Font("B Nazanin", 12F, FontStyle.Bold, GraphicsUnit.Point, 178);
             txtMonthFrom.Location = new Point(420, 466);
             txtMonthFrom.Name = "txtMonthFrom";
+            txtMonthFrom.RightToLeft = RightToLeft.No;
             txtMonthFrom.Size = new Size(42, 33);
             txtMonthFrom.TabIndex = 25;
             txtMonthFrom.KeyPress += ValidateNumericInput;
@@ -359,6 +362,7 @@
             txtYearFrom.Font = new Font("B Nazanin", 12F, FontStyle.Bold, GraphicsUnit.Point, 178);
             txtYearFrom.Location = new Point(326, 466);
             txtYearFrom.Name = "txtYearFrom";
+            txtYearFrom.RightToLeft = RightToLeft.No;
             txtYearFrom.Size = new Size(72, 33);
             txtYearFrom.TabIndex = 26;
             txtYearFrom.KeyPress += ValidateNumericInput;
@@ -404,6 +408,7 @@
             txtYearTo.Font = new Font("B Nazanin", 12F, FontStyle.Bold, GraphicsUnit.Point, 178);
             txtYearTo.Location = new Point(326, 506);
             txtYearTo.Name = "txtYearTo";
+            txtYearTo.RightToLeft = RightToLeft.No;
             txtYearTo.Size = new Size(72, 33);
             txtYearTo.TabIndex = 34;
             txtYearTo.KeyPress += ValidateNumericInput;
@@ -413,6 +418,7 @@
             txtMonthTo.Font = new Font("B Nazanin", 12F, FontStyle.Bold, GraphicsUnit.Point, 178);
             txtMonthTo.Location = new Point(420, 506);
             txtMonthTo.Name = "txtMonthTo";
+            txtMonthTo.RightToLeft = RightToLeft.No;
             txtMonthTo.Size = new Size(42, 33);
             txtMonthTo.TabIndex = 33;
             txtMonthTo.KeyPress += ValidateNumericInput;
@@ -422,6 +428,7 @@
             txtDayTo.Font = new Font("B Nazanin", 12F, FontStyle.Bold, GraphicsUnit.Point, 178);
             txtDayTo.Location = new Point(487, 506);
             txtDayTo.Name = "txtDayTo";
+            txtDayTo.RightToLeft = RightToLeft.No;
             txtDayTo.Size = new Size(42, 33);
             txtDayTo.TabIndex = 32;
             txtDayTo.KeyPress += ValidateNumericInput;
@@ -544,5 +551,9 @@
         private TextBox txtDayTo;
         private Button btnDate;
         private Button btnRent;
+
+
     }
+
+
 }

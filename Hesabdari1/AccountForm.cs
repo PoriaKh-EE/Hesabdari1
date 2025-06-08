@@ -214,7 +214,7 @@ namespace Hesabdari1
             colDesc.Width = totalWidth - usedWidth - 2; // -2 برای اطمینان از عدم نمایش اسکرول افقی
         }
 
-        private void reloadTransactions()
+        public void reloadTransactions()
         {
             listTransactions.Items.Clear();
 
@@ -444,8 +444,20 @@ namespace Hesabdari1
 
         private void btnRent_Click(object sender, EventArgs e)
         {
-            var rf = new RentForm();
+            var rf = new RentForm(PersonId, this);
             rf.ShowDialog();
+        }
+
+        private void listTransactions_MouseClick(object sender, MouseEventArgs e)
+        {
+            if (e.Button == MouseButtons.Right && listTransactions.SelectedItems.Count == 1)
+            {
+                Models.Transaction tx = Database.GetTransactionById((int)listTransactions.SelectedItems[0].Tag);
+                Models.Transaction newtx = tx;
+                newtx.Done = !tx.Done; // Toggle done status
+                Database.EditTransactionById(tx.Id, newtx);
+                reloadTransactions();
+            }
         }
     }
 }
