@@ -15,5 +15,7 @@ namespace Hesabdari1.Models
         public double Amount { get; set; } = 0;
         public string Currency { get; set; } = ""; // تومان / دلار / طلا
         public string Description { get; set; } = "";
+
+        public bool Done { get; set; } = false;
     }
 }

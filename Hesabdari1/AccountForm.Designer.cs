@@ -21,6 +21,7 @@
             colDate = new ColumnHeader();
             colType = new ColumnHeader();
             colAmount = new ColumnHeader();
+            colDone = new ColumnHeader();
             colCur = new ColumnHeader();
             colDesc = new ColumnHeader();
             btnAdd = new Button();
@@ -55,6 +56,7 @@
             txtMonthTo = new TextBox();
             txtDayTo = new TextBox();
             btnDate = new Button();
+            btnRent = new Button();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             SuspendLayout();
             // 
@@ -71,7 +73,7 @@
             // 
             // listTransactions
             // 
-            listTransactions.Columns.AddRange(new ColumnHeader[] { colDate, colType, colAmount, colCur, colDesc });
+            listTransactions.Columns.AddRange(new ColumnHeader[] { colDate, colType, colAmount, colCur, colDone, colDesc });
             listTransactions.Font = new Font("B Nazanin", 13F, FontStyle.Bold);
             listTransactions.FullRowSelect = true;
             listTransactions.GridLines = true;
@@ -89,7 +91,7 @@
             // colDate
             // 
             colDate.Text = "تاریخ";
-            colDate.Width = 200;
+            colDate.Width = 100;
             // 
             // colType
             // 
@@ -108,6 +110,12 @@
             colCur.Text = "ارز";
             colCur.TextAlign = HorizontalAlignment.Center;
             colCur.Width = 80;
+            // 
+            // colDone
+            // 
+            colDone.Text = "تسویه";
+            colDone.TextAlign = HorizontalAlignment.Center;
+            colDone.Width = 80;
             // 
             // colDesc
             // 
@@ -429,12 +437,23 @@
             btnDate.UseVisualStyleBackColor = true;
             btnDate.Click += btnDate_Click;
             // 
+            // btnRent
+            // 
+            btnRent.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
+            btnRent.Location = new Point(153, 506);
+            btnRent.Name = "btnRent";
+            btnRent.Size = new Size(120, 40);
+            btnRent.TabIndex = 38;
+            btnRent.Text = "اجاره";
+            btnRent.UseVisualStyleBackColor = true;
+            btnRent.Click += btnRent_Click;
+            // 
             // AccountForm
             // 
             AutoScaleDimensions = new SizeF(9F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            AutoSize = false;
             ClientSize = new Size(1234, 554);
+            Controls.Add(btnRent);
             Controls.Add(btnDate);
             Controls.Add(label14);
             Controls.Add(label15);
@@ -495,6 +514,7 @@
         private ColumnHeader colDesc;
         private PictureBox pictureBox1;
         private ColumnHeader colCur;
+        private ColumnHeader colDone;
         private Button btnEdit;
         private ComboBox cmbCur;
         private Label label1;
@@ -523,5 +543,6 @@
         private TextBox txtMonthTo;
         private TextBox txtDayTo;
         private Button btnDate;
+        private Button btnRent;
     }
 }

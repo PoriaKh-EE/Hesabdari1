@@ -60,7 +60,7 @@ namespace Hesabdari1
             string currency = cmbCurrency.SelectedItem?.ToString() ?? "تومان";
             string type = cmbType.SelectedItem?.ToString() ?? "بدهی";
             string description = txtDesc.Text.Trim();
-
+            bool done = checkDone.Checked;
             if (string.IsNullOrEmpty(description))
             {
                 description = "بدون توضیحات";
@@ -69,7 +69,7 @@ namespace Hesabdari1
             
 
             // Create a new ListViewItem
-            Models.Transaction tx = new Models.Transaction() {PersonId = PersonId, Amount = (double)amount, Date = $"{year}/{month:D2}/{day:D2}", Type = type, Description = description, Currency = currency };
+            Models.Transaction tx = new Models.Transaction() {PersonId = PersonId, Amount = (double)amount, Date = $"{year}/{month:D2}/{day:D2}", Type = type, Description = description, Currency = currency, Done = done };
 
             if (TransactionId >= 0)
             {
@@ -175,6 +175,7 @@ namespace Hesabdari1
                     txtDay.Text = dateParts[2];  // Day
                     txtMonth.Text = dateParts[1]; // Month
                     txtYear.Text = dateParts[0];  // Year
+                    checkDone.Checked = tx.Done;
                 }
             }
         }

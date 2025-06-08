@@ -2,8 +2,8 @@
 using System.IO;
 using Hesabdari1.Models;
 using System;
-using System.ComponentModel;
-
+using System.Collections.Generic;
+using System.Windows.Forms;
 
 namespace Hesabdari1
 {
@@ -43,21 +43,16 @@ namespace Hesabdari1
                         Id INTEGER PRIMARY KEY AUTOINCREMENT,
                         PersonId INTEGER NOT NULL,
                         Date TEXT NOT NULL,
-                        Type TEXT NOT NULL,         -- بدهی / بستانکاری
+                        Type TEXT NOT NULL,
                         Amount REAL NOT NULL,
-                        Currency TEXT NOT NULL,     -- تومان / دلار / طلا
+                        Currency TEXT NOT NULL,
                         Description TEXT,
+                        Done INTEGER NOT NULL DEFAULT 0,
                         FOREIGN KEY(PersonId) REFERENCES Persons(Id) ON DELETE CASCADE
                     );
                 ";
-                var result = cmd.ExecuteNonQuery();
-
-                
-
-                // System.Diagnostics.Debug.WriteLine($"YAAA {result}");
+                cmd.ExecuteNonQuery();
             }
-
-
         }
 
         public static void AddPerson(Person person)
@@ -83,8 +78,6 @@ namespace Hesabdari1
                     Console.WriteLine($"AddPerson Error: {ex.Message}");
                     throw;
                 }
-                
-
             }
         }
 
@@ -123,7 +116,7 @@ namespace Hesabdari1
                 conn.Open();
                 var cmd = conn.CreateCommand();
                 cmd.CommandText = "SELECT Id, Name, Phone, Address, Notes FROM Persons WHERE Id = @Id";
-                cmd.Parameters.AddWithValue("@Id", id); // Safely bind parameter
+                cmd.Parameters.AddWithValue("@Id", id);
 
                 using (var reader = cmd.ExecuteReader())
                 {
@@ -155,7 +148,6 @@ namespace Hesabdari1
                     cmd.CommandText = "UPDATE Persons SET Name = @Name, Phone = @Phone, Address = @Address, Notes = @Notes WHERE Id = @Id";
                     cmd.Transaction = transaction;
 
-                    // Safely bind parameters
                     cmd.Parameters.AddWithValue("@Id", id);
                     cmd.Parameters.AddWithValue("@Name", person.Name);
                     cmd.Parameters.AddWithValue("@Phone", string.IsNullOrEmpty(person.Phone) ? DBNull.Value : person.Phone);
@@ -165,20 +157,18 @@ namespace Hesabdari1
                     try
                     {
                         int rowsAffected = cmd.ExecuteNonQuery();
-                        transaction.Commit(); // Commit if update is successful
-
-                        return rowsAffected > 0; // Return true if a row was updated
+                        transaction.Commit();
+                        return rowsAffected > 0;
                     }
                     catch (Exception ex)
                     {
-                        transaction.Rollback(); // Undo changes on error
+                        transaction.Rollback();
                         Console.WriteLine($"Error updating person: {ex.Message}");
                         return false;
                     }
                 }
             }
         }
-
 
         public static bool WipePersons()
         {
@@ -189,25 +179,22 @@ namespace Hesabdari1
                 {
                     try
                     {
-                        // 1. First delete all transactions to avoid FK violations
                         var deleteTransactionsCmd = conn.CreateCommand();
                         deleteTransactionsCmd.CommandText = "DELETE FROM Transactions";
                         deleteTransactionsCmd.Transaction = transaction;
                         deleteTransactionsCmd.ExecuteNonQuery();
 
-                        // 2. Then delete all persons
                         var deletePersonsCmd = conn.CreateCommand();
                         deletePersonsCmd.CommandText = "DELETE FROM Persons";
                         deletePersonsCmd.Transaction = transaction;
                         int personsDeleted = deletePersonsCmd.ExecuteNonQuery();
 
                         transaction.Commit();
-                        return personsDeleted > 0; // Returns true if any persons were deleted
+                        return personsDeleted > 0;
                     }
                     catch (Exception ex)
                     {
                         transaction.Rollback();
-                        // Consider using proper logging instead of Console.WriteLine
                         Console.WriteLine($"Database wipe failed: {ex.Message}");
                         return false;
                     }
@@ -224,21 +211,19 @@ namespace Hesabdari1
                 {
                     try
                     {
-                        // 1. First delete all transactions (FK constraint)
                         var deleteTransactionsCmd = conn.CreateCommand();
                         deleteTransactionsCmd.CommandText = "DELETE FROM Transactions WHERE PersonId = @PersonId";
                         deleteTransactionsCmd.Transaction = transaction;
                         deleteTransactionsCmd.Parameters.AddWithValue("@PersonId", id);
                         deleteTransactionsCmd.ExecuteNonQuery();
 
-                        // 2. Then delete the person
                         var deletePersonCmd = conn.CreateCommand();
                         deletePersonCmd.CommandText = "DELETE FROM Persons WHERE Id = @Id";
                         deletePersonCmd.Transaction = transaction;
                         deletePersonCmd.Parameters.AddWithValue("@Id", id);
                         int rowsAffected = deletePersonCmd.ExecuteNonQuery();
 
-                        transaction.Commit(); // All-or-nothing commit
+                        transaction.Commit();
                         return rowsAffected > 0;
                     }
                     catch (Exception ex)
@@ -257,23 +242,24 @@ namespace Hesabdari1
             {
                 conn.Open();
                 using var cmd = conn.CreateCommand();
-                cmd.CommandText = "INSERT INTO Transactions (PersonId, Date, Type, Amount, Currency, Description) VALUES (@PersonId, @Date, @Type, @Amount, @Currency, @Description)";
+                cmd.CommandText = "INSERT INTO Transactions (PersonId, Date, Type, Amount, Currency, Description, Done) VALUES (@PersonId, @Date, @Type, @Amount, @Currency, @Description, @Done)";
                 cmd.Parameters.AddWithValue("@PersonId", transaction.PersonId);
                 cmd.Parameters.AddWithValue("@Date", transaction.Date);
                 cmd.Parameters.AddWithValue("@Type", transaction.Type);
                 cmd.Parameters.AddWithValue("@Amount", transaction.Amount);
                 cmd.Parameters.AddWithValue("@Currency", transaction.Currency);
                 cmd.Parameters.AddWithValue("@Description", transaction.Description);
+                cmd.Parameters.AddWithValue("@Done", transaction.Done ? 1 : 0);
 
                 try
                 {
                     int rows = cmd.ExecuteNonQuery();
-                    return rows > 0; // Return true if insert was successful
+                    return rows > 0;
                 }
                 catch (Exception ex)
                 {
                     MessageBox.Show($"AddTransaction Error: {ex.Message}");
-                    return false; // Return false on error
+                    return false;
                 }
             }
         }
@@ -284,7 +270,7 @@ namespace Hesabdari1
             {
                 conn.Open();
                 var cmd = conn.CreateCommand();
-                cmd.CommandText = "SELECT Id, PersonId, Date, Type, Amount, Currency, Description FROM Transactions";
+                cmd.CommandText = "SELECT Id, PersonId, Date, Type, Amount, Currency, Description, Done FROM Transactions";
 
                 using (var reader = cmd.ExecuteReader())
                 {
@@ -292,14 +278,15 @@ namespace Hesabdari1
                     while (reader.Read())
                     {
                         var tx = new Transaction
-                        { 
+                        {
                             Id = reader.GetInt32(0),
                             PersonId = reader.GetInt32(1),
                             Date = reader.GetString(2),
                             Type = reader.GetString(3),
                             Amount = reader.GetDouble(4),
                             Currency = reader.GetString(5),
-                            Description = reader.IsDBNull(6) ? "" : reader.GetString(6)
+                            Description = reader.IsDBNull(6) ? "" : reader.GetString(6),
+                            Done = reader.GetInt32(7) == 1
                         };
                         txs.Add(tx);
                     }
@@ -314,7 +301,7 @@ namespace Hesabdari1
             {
                 conn.Open();
                 var cmd = conn.CreateCommand();
-                cmd.CommandText = "SELECT Id, PersonId, Date, Type, Amount, Currency, Description FROM Transactions WHERE PersonId = @PersonId";
+                cmd.CommandText = "SELECT Id, PersonId, Date, Type, Amount, Currency, Description, Done FROM Transactions WHERE PersonId = @PersonId";
                 cmd.Parameters.AddWithValue("@PersonId", personId);
 
                 using (var reader = cmd.ExecuteReader())
@@ -330,7 +317,8 @@ namespace Hesabdari1
                             Type = reader.GetString(3),
                             Amount = reader.GetDouble(4),
                             Currency = reader.GetString(5),
-                            Description = reader.IsDBNull(6) ? "" : reader.GetString(6)
+                            Description = reader.IsDBNull(6) ? "" : reader.GetString(6),
+                            Done = reader.GetInt32(7) == 1
                         };
                         txs.Add(tx);
                     }
@@ -347,15 +335,14 @@ namespace Hesabdari1
                 using (var cmd = conn.CreateCommand())
                 {
                     cmd.CommandText = @"
-                SELECT Id, PersonId, Date, Type, Amount, Currency, Description 
+                SELECT Id, PersonId, Date, Type, Amount, Currency, Description, Done 
                 FROM Transactions 
-                WHERE Id = @TransactionId";  // Fixed column name
-
+                WHERE Id = @TransactionId";
                     cmd.Parameters.AddWithValue("@TransactionId", transactionId);
 
                     using (var reader = cmd.ExecuteReader())
                     {
-                        if (reader.Read())  // Check if any row exists
+                        if (reader.Read())
                         {
                             return new Transaction
                             {
@@ -365,13 +352,11 @@ namespace Hesabdari1
                                 Type = reader.GetString(3),
                                 Amount = reader.GetDouble(4),
                                 Currency = reader.GetString(5),
-                                Description = reader.IsDBNull(6) ? null : reader.GetString(6)
+                                Description = reader.IsDBNull(6) ? null : reader.GetString(6),
+                                Done = reader.GetInt32(7) == 1
                             };
                         }
-                        else
-                        {
-                            return null;  // Or throw an exception
-                        }
+                        return null;
                     }
                 }
             }
@@ -397,9 +382,9 @@ namespace Hesabdari1
                         Type = @Type, 
                         Amount = @Amount, 
                         Currency = @Currency, 
-                        Description = @Description 
+                        Description = @Description,
+                        Done = @Done
                     WHERE Id = @Id";
-
                         cmd.Parameters.AddWithValue("@Id", transactionId);
                         cmd.Parameters.AddWithValue("@Date", newTx.Date);
                         cmd.Parameters.AddWithValue("@Type", newTx.Type);
@@ -407,6 +392,7 @@ namespace Hesabdari1
                         cmd.Parameters.AddWithValue("@Currency", newTx.Currency);
                         cmd.Parameters.AddWithValue("@Description",
                             string.IsNullOrEmpty(newTx.Description) ? (object)DBNull.Value : newTx.Description);
+                        cmd.Parameters.AddWithValue("@Done", newTx.Done ? 1 : 0);
 
                         int rowsAffected = cmd.ExecuteNonQuery();
                         return rowsAffected > 0;
@@ -414,11 +400,11 @@ namespace Hesabdari1
                 }
                 catch (Exception ex)
                 {
-                    // Log the exception here if needed
-                    throw; // Re-throw the exception to let the caller handle it
+                    throw;
                 }
             }
         }
+
         public static bool DeleteTransactionById(int transactionId)
         {
             using (var conn = GetConnection())
@@ -437,9 +423,7 @@ namespace Hesabdari1
                 }
                 catch (Exception ex)
                 {
-                    // Log the exception here (consider using a logging framework)
-                    // Example: logger.LogError(ex, "Error deleting transaction with ID {TransactionId}", transactionId);
-                    throw; // Re-throw to let caller handle
+                    throw;
                 }
             }
         }
@@ -461,9 +445,7 @@ namespace Hesabdari1
                 }
                 catch (Exception ex)
                 {
-                    // Log the exception here (consider using a logging framework)
-                    // Example: logger.LogError(ex, "Error deleting transaction with ID {TransactionId}", transactionId);
-                    throw; // Re-throw to let caller handle
+                    throw;
                 }
             }
         }

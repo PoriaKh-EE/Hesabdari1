@@ -40,6 +40,7 @@
             label1 = new Label();
             label2 = new Label();
             txtMonth = new TextBox();
+            checkDone = new CheckBox();
             SuspendLayout();
             // 
             // lblAmount
@@ -200,11 +201,24 @@
             txtMonth.TabIndex = 13;
             txtMonth.KeyPress += txtMonth_KeyPress;
             // 
+            // checkDone
+            // 
+            checkDone.AutoSize = true;
+            checkDone.CheckAlign = ContentAlignment.MiddleRight;
+            checkDone.Font = new Font("B Nazanin", 14.25F, FontStyle.Regular, GraphicsUnit.Point, 178);
+            checkDone.Location = new Point(183, 243);
+            checkDone.Name = "checkDone";
+            checkDone.Size = new Size(95, 32);
+            checkDone.TabIndex = 17;
+            checkDone.Text = "تسویه شده";
+            checkDone.UseVisualStyleBackColor = true;
+            // 
             // TransactionForm
             // 
             AutoScaleDimensions = new SizeF(9F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(450, 300);
+            ClientSize = new Size(450, 284);
+            Controls.Add(checkDone);
             Controls.Add(label2);
             Controls.Add(label1);
             Controls.Add(txtYear);
@@ -239,5 +253,6 @@
         private Label label1;
         private Label label2;
         private TextBox txtMonth;
+        private CheckBox checkDone;
     }
 }

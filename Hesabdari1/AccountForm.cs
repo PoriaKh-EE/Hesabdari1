@@ -125,6 +125,8 @@ namespace Hesabdari1
                                         // Determine multiplier based on transaction type
                                         string type = item.SubItems[colType.Index].Text;
                                         decimal multiplier = (type == "بدهی" ? 1 : -1);
+                                        bool done = !string.IsNullOrEmpty(item.SubItems[colDone.Index].Text);
+                                        multiplier *= done ? 0 : 1;
                                         decimal signedAmount = amount * multiplier;
 
                                         // Update currency total
@@ -235,6 +237,7 @@ namespace Hesabdari1
                 item.SubItems.Add(tx.Type);
                 item.SubItems.Add(tx.Amount.ToString(tx.Currency == "تومان" ? "N0" : "N2"));
                 item.SubItems.Add(tx.Currency);
+                item.SubItems.Add(tx.Done ? "✔" : "");
                 item.SubItems.Add(tx.Description);
                 item.Tag = tx.Id;
                 listTransactions.Items.Add(item);
@@ -274,7 +277,7 @@ namespace Hesabdari1
                 txtMonthFrom.Text = cal.GetMonth(today).ToString();
                 txtYearFrom.Text = cal.GetYear(today).ToString();
             }
-            
+
 
             lblToman.Text = "";
             lblGold.Text = "";
@@ -290,19 +293,11 @@ namespace Hesabdari1
         {
             if (listTransactions.SelectedItems.Count > 0)
             {
-                var item = listTransactions.SelectedItems[0];
-                var txId = item.Tag?.ToString() ?? "Null";
-
                 // Retrieve details from subitems
-                string date = item.SubItems[0].Text;
-                string type = item.SubItems[1].Text;
-                string amount = item.SubItems[2].Text;
-                string currency = item.SubItems[3].Text;
-                string description = item.SubItems[4].Text;
-
-                string message = $"🧾 Transaction ID: {txId}\n📅 Date: {date}\n📄 Type: {type}\n💰 Amount: {amount} {currency}\n📝 Description: {description}";
-
-                MessageBox.Show(message, "Transaction Details", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                int txid = Int32.Parse(listTransactions.SelectedItems[0].Tag?.ToString() ?? "-1");
+                var transForm = new TransactionForm(PersonId, txid);
+                transForm.FormClosed += (s, e) => reloadTransactions();
+                transForm.ShowDialog();
             }
         }
 
@@ -362,8 +357,8 @@ namespace Hesabdari1
 
                 foreach (ListViewItem item in listTransactions.Items)
                 {
-                    if (item == null) continue;
-
+                    if (item == null || !string.IsNullOrEmpty(item.SubItems[colDone.Index].Text)) continue;
+                    
                     string[] dateParts = item.SubItems[colDate.Index].Text.Split('/');
                     if (dateParts.Length != 3) continue;
 
@@ -445,6 +440,12 @@ namespace Hesabdari1
                     e.Handled = true;
                 }
             }
+        }
+
+        private void btnRent_Click(object sender, EventArgs e)
+        {
+            var rf = new RentForm();
+            rf.ShowDialog();
         }
     }
 }

@@ -125,21 +125,9 @@ namespace Hesabdari1
 
                 if (selectedItem != null)
                 {
-                    // Assuming you have a method to get person details by ID
-                    var person = Database.GetPersonById(((ListBoxItem)selectedItem).Tag);
-
-                    if (person != null)
-                    {
-                        string message = $"Person Information:\n\n" +
-                                        $"ID: {person.Id}\n" +
-                                        $"نام: {person.Name}\n" +
-                                        // Add other properties you want to display
-                                        $"شماره تماس: {person.Phone}\n" +
-                                        $"آدرس: {person.Address}\n" +
-                                        $"توضیحات: {person.Notes}";
-
-                        MessageBox.Show(message, "Person Details", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    }
+                    AddNewPerson addNewPerson = new AddNewPerson(false, ((ListBoxItem)selectedItem).Tag);
+                    addNewPerson.FormClosed += (s, e) => LoadPersons();
+                    addNewPerson.ShowDialog();
                 }
             }
         }
