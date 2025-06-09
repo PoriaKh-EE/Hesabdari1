@@ -14,6 +14,7 @@ namespace Hesabdari1.Models
         public string Notes { get; set; } = "";
         public int Id { get; set; } = -1;       // Assigning parameter to property
 
+        public int ProfileId { get; set; } = -1; // Foreign key
         public override string ToString()
         {
             return Name;

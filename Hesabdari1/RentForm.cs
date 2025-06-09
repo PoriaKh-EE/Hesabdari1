@@ -12,14 +12,6 @@ namespace Hesabdari1
 {
     public partial class RentForm : Form
     {
-        private void btnCancel_Click(object sender, EventArgs e)
-        {
-            Close();
-        }
 
-        private void label2_Click(object sender, EventArgs e)
-        {
-
-        }
     }
 }

@@ -38,13 +38,15 @@
             txtPhone = new TextBox();
             txtAdr = new TextBox();
             txtDesc = new TextBox();
+            label5 = new Label();
+            lblCurrentProfile = new Label();
             SuspendLayout();
             // 
             // label1
             // 
             label1.AutoSize = true;
             label1.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
-            label1.Location = new Point(311, 37);
+            label1.Location = new Point(317, 85);
             label1.Name = "label1";
             label1.RightToLeft = RightToLeft.Yes;
             label1.Size = new Size(34, 30);
@@ -55,7 +57,7 @@
             // txtName
             // 
             txtName.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
-            txtName.Location = new Point(30, 30);
+            txtName.Location = new Point(36, 78);
             txtName.Name = "txtName";
             txtName.RightToLeft = RightToLeft.Yes;
             txtName.Size = new Size(275, 37);
@@ -64,7 +66,7 @@
             // btnCancel
             // 
             btnCancel.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
-            btnCancel.Location = new Point(306, 356);
+            btnCancel.Location = new Point(312, 404);
             btnCancel.Name = "btnCancel";
             btnCancel.Size = new Size(100, 35);
             btnCancel.TabIndex = 2;
@@ -75,7 +77,7 @@
             // btnSave
             // 
             btnSave.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
-            btnSave.Location = new Point(12, 356);
+            btnSave.Location = new Point(18, 404);
             btnSave.Name = "btnSave";
             btnSave.Size = new Size(100, 35);
             btnSave.TabIndex = 3;
@@ -87,7 +89,7 @@
             // 
             label2.AutoSize = true;
             label2.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
-            label2.Location = new Point(311, 87);
+            label2.Location = new Point(317, 135);
             label2.Name = "label2";
             label2.RightToLeft = RightToLeft.Yes;
             label2.Size = new Size(95, 30);
@@ -98,7 +100,7 @@
             // 
             label3.AutoSize = true;
             label3.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
-            label3.Location = new Point(311, 150);
+            label3.Location = new Point(317, 198);
             label3.Name = "label3";
             label3.RightToLeft = RightToLeft.Yes;
             label3.Size = new Size(56, 30);
@@ -109,7 +111,7 @@
             // 
             label4.AutoSize = true;
             label4.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
-            label4.Location = new Point(311, 248);
+            label4.Location = new Point(317, 296);
             label4.Name = "label4";
             label4.RightToLeft = RightToLeft.Yes;
             label4.Size = new Size(80, 30);
@@ -119,7 +121,7 @@
             // txtPhone
             // 
             txtPhone.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
-            txtPhone.Location = new Point(30, 84);
+            txtPhone.Location = new Point(36, 132);
             txtPhone.Name = "txtPhone";
             txtPhone.RightToLeft = RightToLeft.Yes;
             txtPhone.Size = new Size(275, 37);
@@ -129,7 +131,7 @@
             // txtAdr
             // 
             txtAdr.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
-            txtAdr.Location = new Point(30, 147);
+            txtAdr.Location = new Point(36, 195);
             txtAdr.Multiline = true;
             txtAdr.Name = "txtAdr";
             txtAdr.RightToLeft = RightToLeft.Yes;
@@ -139,18 +141,40 @@
             // txtDesc
             // 
             txtDesc.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
-            txtDesc.Location = new Point(30, 248);
+            txtDesc.Location = new Point(36, 296);
             txtDesc.Multiline = true;
             txtDesc.Name = "txtDesc";
             txtDesc.RightToLeft = RightToLeft.Yes;
             txtDesc.Size = new Size(275, 80);
             txtDesc.TabIndex = 7;
             // 
+            // label5
+            // 
+            label5.AutoSize = true;
+            label5.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
+            label5.Location = new Point(317, 28);
+            label5.Name = "label5";
+            label5.RightToLeft = RightToLeft.Yes;
+            label5.Size = new Size(66, 30);
+            label5.TabIndex = 8;
+            label5.Text = "پروفایل:";
+            // 
+            // lblCurrentProfile
+            // 
+            lblCurrentProfile.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
+            lblCurrentProfile.Location = new Point(36, 28);
+            lblCurrentProfile.Name = "lblCurrentProfile";
+            lblCurrentProfile.RightToLeft = RightToLeft.Yes;
+            lblCurrentProfile.Size = new Size(275, 30);
+            lblCurrentProfile.TabIndex = 9;
+            // 
             // AddNewPerson
             // 
             AutoScaleDimensions = new SizeF(9F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(423, 406);
+            ClientSize = new Size(423, 453);
+            Controls.Add(lblCurrentProfile);
+            Controls.Add(label5);
             Controls.Add(txtDesc);
             Controls.Add(txtAdr);
             Controls.Add(txtPhone);
@@ -185,5 +209,7 @@
         private TextBox txtPhone;
         private TextBox txtAdr;
         private TextBox txtDesc;
+        private Label label5;
+        private Label lblCurrentProfile;
     }
 }

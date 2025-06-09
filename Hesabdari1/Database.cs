@@ -30,13 +30,21 @@ namespace Hesabdari1
 
                 var cmd = conn.CreateCommand();
                 cmd.CommandText = @"
+                    CREATE TABLE IF NOT EXISTS Profiles (
+                        Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        Name TEXT NOT NULL UNIQUE,
+                        Type TEXT DEFAULT 'Personal',
+                        CreatedAt TEXT DEFAULT CURRENT_TIMESTAMP
+                    );
+
                     CREATE TABLE IF NOT EXISTS Persons (
                         Id INTEGER PRIMARY KEY AUTOINCREMENT,
                         Name TEXT NOT NULL,
                         Phone TEXT,
                         Email TEXT,
                         Address TEXT,
-                        Notes TEXT
+                        Notes TEXT,
+                        ProfileId INTEGER NOT NULL DEFAULT 1 REFERENCES Profiles(Id) ON DELETE CASCADE
                     );
 
                     CREATE TABLE IF NOT EXISTS Transactions (
@@ -50,59 +58,176 @@ namespace Hesabdari1
                         Done INTEGER NOT NULL DEFAULT 0,
                         FOREIGN KEY(PersonId) REFERENCES Persons(Id) ON DELETE CASCADE
                     );
+
+                    INSERT OR IGNORE INTO Profiles (Id, Name) VALUES (1, 'Default');
                 ";
                 cmd.ExecuteNonQuery();
             }
         }
 
-        public static void AddPerson(Person person)
-        {
-            using (var conn = GetConnection())
-            {
-                conn.Open();
-                using var cmd = conn.CreateCommand();
-                cmd.CommandText = "INSERT INTO Persons (Name, Phone, Address, Notes) VALUES (@Name, @Phone, @Address, @Notes)";
-                cmd.Parameters.AddWithValue("@Name", person.Name);
-                cmd.Parameters.AddWithValue("@Phone", person.Phone);
-                cmd.Parameters.AddWithValue("@Address", person.Address);
-                cmd.Parameters.AddWithValue("@Notes", person.Notes);
-
-                try
-                {
-                    int rows = cmd.ExecuteNonQuery();
-                    if (rows == 0)
-                        throw new Exception("افزودن انجام نشد.");
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"AddPerson Error: {ex.Message}");
-                    throw;
-                }
-            }
-        }
-
-        public static Person[] GetPersons()
+        #region Profile Methods
+        public static int CreateProfile(string name, string type = "Personal")
         {
             using (var conn = GetConnection())
             {
                 conn.Open();
                 var cmd = conn.CreateCommand();
-                cmd.CommandText = "SELECT Id, Name, Phone, Address, Notes FROM Persons";
+                cmd.CommandText = @"
+                    INSERT INTO Profiles (Name, Type) 
+                    VALUES (@Name, @Type);
+                    SELECT last_insert_rowid();";
+
+                cmd.Parameters.AddWithValue("@Name", name);
+                cmd.Parameters.AddWithValue("@Type", type);
+
+                return Convert.ToInt32(cmd.ExecuteScalar());
+            }
+        }
+
+        public static Profile GetProfileById(int id)
+        {
+            using (var conn = GetConnection())
+            {
+                conn.Open();
+                var cmd = conn.CreateCommand();
+                cmd.CommandText = "SELECT Id, Name, Type FROM Profiles WHERE Id = @Id";
+                cmd.Parameters.AddWithValue("@Id", id);
+
+                using (var reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        return new Profile
+                        {
+                            Id = reader.GetInt32(0),
+                            Name = reader.GetString(1),
+                            Type = reader.IsDBNull(2) ? "Personal" : reader.GetString(2)
+                        };
+                    }
+                    return null;
+                }
+            }
+        }
+
+        public static Profile[] GetAllProfiles()
+        {
+            using (var conn = GetConnection())
+            {
+                conn.Open();
+                var cmd = conn.CreateCommand();
+                cmd.CommandText = "SELECT Id, Name, Type FROM Profiles ORDER BY Name";
+
+                var profiles = new List<Profile>();
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        profiles.Add(new Profile
+                        {
+                            Id = reader.GetInt32(0),
+                            Name = reader.GetString(1),
+                            Type = reader.IsDBNull(2) ? "Personal" : reader.GetString(2)
+                        });
+                    }
+                }
+                return profiles.ToArray();
+            }
+        }
+
+        public static bool DeleteProfile(int profileId)
+        {
+            if (profileId == 1) return false; // Prevent deleting default profile
+
+            using (var conn = GetConnection())
+            {
+                conn.Open();
+                using (var transaction = conn.BeginTransaction())
+                {
+                    try
+                    {
+                        // First move all persons to default profile
+                        var updateCmd = conn.CreateCommand();
+                        updateCmd.CommandText = "UPDATE Persons SET ProfileId = 1 WHERE ProfileId = @ProfileId";
+                        updateCmd.Parameters.AddWithValue("@ProfileId", profileId);
+                        updateCmd.Transaction = transaction;
+                        updateCmd.ExecuteNonQuery();
+
+                        // Then delete the profile
+                        var deleteCmd = conn.CreateCommand();
+                        deleteCmd.CommandText = "DELETE FROM Profiles WHERE Id = @ProfileId";
+                        deleteCmd.Parameters.AddWithValue("@ProfileId", profileId);
+                        deleteCmd.Transaction = transaction;
+                        int affected = deleteCmd.ExecuteNonQuery();
+
+                        transaction.Commit();
+                        return affected > 0;
+                    }
+                    catch
+                    {
+                        transaction.Rollback();
+                        throw;
+                    }
+                }
+            }
+        }
+        #endregion
+
+        #region Person Methods (Profile-Aware)
+        public static void AddPerson(Person person, int profileId = 1)
+        {
+            using (var conn = GetConnection())
+            {
+                conn.Open();
+                using var cmd = conn.CreateCommand();
+                cmd.CommandText = @"
+                    INSERT INTO Persons 
+                    (Name, Phone, Address, Notes, ProfileId) 
+                    VALUES (@Name, @Phone, @Address, @Notes, @ProfileId)";
+
+                cmd.Parameters.AddWithValue("@Name", person.Name);
+                cmd.Parameters.AddWithValue("@Phone", person.Phone);
+                cmd.Parameters.AddWithValue("@Address", person.Address);
+                cmd.Parameters.AddWithValue("@Notes", person.Notes);
+                cmd.Parameters.AddWithValue("@ProfileId", profileId);
+
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        public static Person[] GetPersons(int? profileId = null)
+        {
+            using (var conn = GetConnection())
+            {
+                conn.Open();
+                var cmd = conn.CreateCommand();
+
+                if (profileId.HasValue)
+                {
+                    cmd.CommandText = @"
+                        SELECT Id, Name, Phone, Address, Notes, ProfileId 
+                        FROM Persons 
+                        WHERE ProfileId = @ProfileId";
+                    cmd.Parameters.AddWithValue("@ProfileId", profileId.Value);
+                }
+                else
+                {
+                    cmd.CommandText = "SELECT Id, Name, Phone, Address, Notes, ProfileId FROM Persons";
+                }
 
                 using (var reader = cmd.ExecuteReader())
                 {
                     var persons = new List<Person>();
                     while (reader.Read())
                     {
-                        var person = new Person
+                        persons.Add(new Person
                         {
+                            Id = reader.GetInt32(0),
                             Name = reader.GetString(1),
                             Phone = reader.IsDBNull(2) ? "" : reader.GetString(2),
                             Address = reader.IsDBNull(3) ? "" : reader.GetString(3),
                             Notes = reader.IsDBNull(4) ? "" : reader.GetString(4),
-                            Id = reader.GetInt32(0)
-                        };
-                        persons.Add(person);
+                            ProfileId = reader.GetInt32(5)
+                        });
                     }
                     return persons.ToArray();
                 }
@@ -115,29 +240,29 @@ namespace Hesabdari1
             {
                 conn.Open();
                 var cmd = conn.CreateCommand();
-                cmd.CommandText = "SELECT Id, Name, Phone, Address, Notes FROM Persons WHERE Id = @Id";
+                cmd.CommandText = "SELECT Id, Name, Phone, Address, Notes, ProfileId FROM Persons WHERE Id = @Id";
                 cmd.Parameters.AddWithValue("@Id", id);
 
                 using (var reader = cmd.ExecuteReader())
                 {
-                    var person = new Person();
                     if (reader.Read())
                     {
-                        person = new Person
+                        return new Person
                         {
+                            Id = reader.GetInt32(0),
                             Name = reader.GetString(1),
                             Phone = reader.IsDBNull(2) ? "" : reader.GetString(2),
                             Address = reader.IsDBNull(3) ? "" : reader.GetString(3),
                             Notes = reader.IsDBNull(4) ? "" : reader.GetString(4),
-                            Id = reader.GetInt32(0)
+                            ProfileId = reader.GetInt32(5)
                         };
                     }
-                    return person;
+                    return null;
                 }
             }
         }
 
-        public static bool EditPersonByID(Person person, int id)
+        public static bool EditPersonById(Person person, int id)
         {
             using (var conn = GetConnection())
             {
@@ -145,7 +270,7 @@ namespace Hesabdari1
                 using (var transaction = conn.BeginTransaction())
                 {
                     var cmd = conn.CreateCommand();
-                    cmd.CommandText = "UPDATE Persons SET Name = @Name, Phone = @Phone, Address = @Address, Notes = @Notes WHERE Id = @Id";
+                    cmd.CommandText = "UPDATE Persons SET Name = @Name, Phone = @Phone, Address = @Address, Notes = @Notes, ProfileId = @ProfileId WHERE Id = @Id";
                     cmd.Transaction = transaction;
 
                     cmd.Parameters.AddWithValue("@Id", id);
@@ -153,6 +278,7 @@ namespace Hesabdari1
                     cmd.Parameters.AddWithValue("@Phone", string.IsNullOrEmpty(person.Phone) ? DBNull.Value : person.Phone);
                     cmd.Parameters.AddWithValue("@Address", string.IsNullOrEmpty(person.Address) ? DBNull.Value : person.Address);
                     cmd.Parameters.AddWithValue("@Notes", string.IsNullOrEmpty(person.Notes) ? DBNull.Value : person.Notes);
+                    cmd.Parameters.AddWithValue("@ProfileId", person.ProfileId);
 
                     try
                     {
@@ -170,7 +296,7 @@ namespace Hesabdari1
             }
         }
 
-        public static bool WipePersons()
+        public static bool WipePersons(int profileId)
         {
             using (var conn = GetConnection())
             {
@@ -179,13 +305,19 @@ namespace Hesabdari1
                 {
                     try
                     {
+                        // Delete Transactions for Persons in the specified profile
                         var deleteTransactionsCmd = conn.CreateCommand();
-                        deleteTransactionsCmd.CommandText = "DELETE FROM Transactions";
+                        deleteTransactionsCmd.CommandText = @"
+                    DELETE FROM Transactions
+                    WHERE PersonId IN (SELECT Id FROM Persons WHERE ProfileId = $profileId)";
+                        deleteTransactionsCmd.Parameters.AddWithValue("$profileId", profileId);
                         deleteTransactionsCmd.Transaction = transaction;
                         deleteTransactionsCmd.ExecuteNonQuery();
 
+                        // Delete Persons in the specified profile
                         var deletePersonsCmd = conn.CreateCommand();
-                        deletePersonsCmd.CommandText = "DELETE FROM Persons";
+                        deletePersonsCmd.CommandText = "DELETE FROM Persons WHERE ProfileId = $profileId";
+                        deletePersonsCmd.Parameters.AddWithValue("$profileId", profileId);
                         deletePersonsCmd.Transaction = transaction;
                         int personsDeleted = deletePersonsCmd.ExecuteNonQuery();
 
@@ -195,7 +327,7 @@ namespace Hesabdari1
                     catch (Exception ex)
                     {
                         transaction.Rollback();
-                        Console.WriteLine($"Database wipe failed: {ex.Message}");
+                        Console.WriteLine($"Database wipe failed for profile {profileId}: {ex.Message}");
                         return false;
                     }
                 }
@@ -236,6 +368,22 @@ namespace Hesabdari1
             }
         }
 
+        public static bool MovePersonToProfile(int personId, int newProfileId)
+        {
+            using (var conn = GetConnection())
+            {
+                conn.Open();
+                var cmd = conn.CreateCommand();
+                cmd.CommandText = "UPDATE Persons SET ProfileId = @ProfileId WHERE Id = @PersonId";
+                cmd.Parameters.AddWithValue("@ProfileId", newProfileId);
+                cmd.Parameters.AddWithValue("@PersonId", personId);
+
+                return cmd.ExecuteNonQuery() > 0;
+            }
+        }
+        #endregion
+
+        #region Transaction Methods (Remain Unchanged)
         public static bool AddTransaction(Transaction transaction)
         {
             using (var conn = GetConnection())
@@ -449,5 +597,54 @@ namespace Hesabdari1
                 }
             }
         }
+        #endregion
+
+        #region Helper Methods
+        public static int GetPersonCount(int? profileId = null)
+        {
+            using (var conn = GetConnection())
+            {
+                conn.Open();
+                var cmd = conn.CreateCommand();
+
+                if (profileId.HasValue)
+                {
+                    cmd.CommandText = "SELECT COUNT(*) FROM Persons WHERE ProfileId = @ProfileId";
+                    cmd.Parameters.AddWithValue("@ProfileId", profileId.Value);
+                }
+                else
+                {
+                    cmd.CommandText = "SELECT COUNT(*) FROM Persons";
+                }
+
+                return Convert.ToInt32(cmd.ExecuteScalar());
+            }
+        }
+
+        public static int GetTransactionCount(int? profileId = null)
+        {
+            using (var conn = GetConnection())
+            {
+                conn.Open();
+                var cmd = conn.CreateCommand();
+
+                if (profileId.HasValue)
+                {
+                    cmd.CommandText = @"
+                        SELECT COUNT(*) 
+                        FROM Transactions t
+                        JOIN Persons p ON t.PersonId = p.Id
+                        WHERE p.ProfileId = @ProfileId";
+                    cmd.Parameters.AddWithValue("@ProfileId", profileId.Value);
+                }
+                else
+                {
+                    cmd.CommandText = "SELECT COUNT(*) FROM Transactions";
+                }
+
+                return Convert.ToInt32(cmd.ExecuteScalar());
+            }
+        }
+        #endregion
     }
 }

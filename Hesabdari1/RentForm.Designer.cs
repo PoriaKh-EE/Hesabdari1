@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using System.Globalization;
+using Hesabdari1.Models;
 
 namespace Hesabdari1
 {
@@ -217,7 +218,23 @@ namespace Hesabdari1
 
         private void RentForm_Load(object sender, EventArgs e)
         {
+            // Validate current profile
+            if (AppContext.CurrentProfileId <= 0 || AppContext.CurrentProfile == null)
+            {
+                MessageBox.Show("پروفایل جاری تنظیم نشده است. لطفا یک پروفایل انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Close();
+                return;
+            }
+
+            // Validate person belongs to current profile
             Models.Person person = Database.GetPersonById(PersonId);
+            if (person == null || person.ProfileId != AppContext.CurrentProfileId)
+            {
+                MessageBox.Show("شخص انتخاب‌شده در پروفایل جاری وجود ندارد یا نامعتبر است.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Close();
+                return;
+            }
+
             lblName.Text = person.Name;
             txtDesc.Text = "اجاره";
         }
@@ -233,6 +250,21 @@ namespace Hesabdari1
 
         private void btnProcess_Click(object sender, EventArgs e)
         {
+            // Validate current profile
+            if (AppContext.CurrentProfileId <= 0 || AppContext.CurrentProfile == null)
+            {
+                MessageBox.Show("پروفایل جاری تنظیم نشده است. لطفا یک پروفایل انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            // Validate person belongs to current profile
+            Models.Person person = Database.GetPersonById(PersonId);
+            if (person == null || person.ProfileId != AppContext.CurrentProfileId)
+            {
+                MessageBox.Show("شخص انتخاب‌شده در پروفایل جاری وجود ندارد یا نامعتبر است.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
             // Validate Persian date
             if (!int.TryParse(((TextBox)this.Controls["txtYear"]).Text, out int year) ||
                 !int.TryParse(((TextBox)this.Controls["txtMonth"]).Text, out int month) ||
@@ -296,8 +328,15 @@ namespace Hesabdari1
 
             foreach (var tx in transactions)
             {
-                // Assuming Database.AddTransaction is a method to add transactions to the database
-                Database.AddTransaction(new Models.Transaction { Amount = (double)tx.Amount, Date = tx.TransactionDate, Type = "بستانکاری", Currency = "تومان", PersonId = PersonId , Description = txtDesc.Text});
+                Database.AddTransaction(new Models.Transaction
+                {
+                    Amount = (double)tx.Amount,
+                    Date = tx.TransactionDate,
+                    Type = "بستانکاری",
+                    Currency = "تومان",
+                    PersonId = PersonId,
+                    Description = txtDesc.Text
+                });
             }
             AF.reloadTransactions();
             Close();
@@ -317,6 +356,16 @@ namespace Hesabdari1
             {
                 return false;
             }
+        }
+
+        private void btnCancel_Click(object sender, EventArgs e)
+        {
+            Close();
+        }
+
+        private void label2_Click(object sender, EventArgs e)
+        {
+            // Empty event handler (can be removed if not needed)
         }
 
         private Label lblStartDate;

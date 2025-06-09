@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
+using System.Windows;
 using OfficeOpenXml;
 using System.Drawing;
 using System.IO;
@@ -18,21 +19,130 @@ namespace Hesabdari1
 
         public AccountForm(int personId)
         {
-            InitializeComponent();
             PersonId = personId;
+            // Validate person belongs to current profile
+            if (AppContext.CurrentProfileId <= 0 || AppContext.CurrentProfile == null)
+            {
+                MessageBox.Show("پروفایل جاری تنظیم نشده است. لطفاً یک پروفایل انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
             Person = Database.GetPersonById(personId);
+            if (Person == null || Person.ProfileId != AppContext.CurrentProfileId)
+            {
+                MessageBox.Show("شخص انتخاب‌شده در پروفایل جاری وجود ندارد یا نامعتبر است.", "خطا",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Error);
+                return;
+            }
+
+            InitializeComponent();
             lblName.Text = $"نام شخص: {Person.Name}";
+        }
+
+        private void AccountForm_Load(object sender, EventArgs e)
+        {
+            // Validate current profile
+            if (AppContext.CurrentProfileId <= 0 || AppContext.CurrentProfile == null)
+            {
+                MessageBox.Show("پروفایل جاری تنظیم نشده است. لطفاً یک پروفایل انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Close();
+                return;
+            }
+
+            // Validate person belongs to current profile
+            if (Person == null || Person.ProfileId != AppContext.CurrentProfileId)
+            {
+                MessageBox.Show("شخص انتخاب‌شده در پروفایل جاری وجود ندارد یا نامعتبر است.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Close();
+                return;
+            }
+
+            this.Text = $"{Person.Name}";
+            this.AcceptButton = btnSave;
+            this.CancelButton = btnSave;  // Esc triggers Cancel
+            ResizeColumns();
+            Resize += (s, e) => ResizeColumns();
+            reloadTransactions();
+            cmbCur.SelectedIndex = 3;
+            cmbType.SelectedIndex = 2;
+
+            PersianCalendar cal = new PersianCalendar();
+            DateTime today = DateTime.Now;
+            txtDayTo.Text = cal.GetDayOfMonth(today).ToString();
+            txtMonthTo.Text = cal.GetMonth(today).ToString();
+            txtYearTo.Text = cal.GetYear(today).ToString();
+
+            txtDayFrom.Text = "01";
+            txtMonthFrom.Text = "01";
+            txtYearFrom.Text = "1390";
+
+            lblToman.Text = "";
+            lblGold.Text = "";
+            lblDollar.Text = "";
         }
 
         private void btnAdd_Click(object sender, EventArgs e)
         {
+            // Validate person belongs to current profile
+            if (AppContext.CurrentProfileId <= 0 || AppContext.CurrentProfile == null)
+            {
+                MessageBox.Show("پروفایل جاری تنظیم نشده است. لطفاً یک پروفایل انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (Person == null || Person.ProfileId != AppContext.CurrentProfileId)
+            {
+                MessageBox.Show("شخص انتخاب‌شده در پروفایل جاری وجود ندارد یا نامعتبر است.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
             var transForm = new TransactionForm(PersonId);
             transForm.FormClosed += (s, e) => reloadTransactions();
             transForm.ShowDialog();
         }
 
+        private void btnEdit_Click(object sender, EventArgs e)
+        {
+            // Validate person belongs to current profile
+            if (AppContext.CurrentProfileId <= 0 || AppContext.CurrentProfile == null)
+            {
+                MessageBox.Show("پروفایل جاری تنظیم نشده است. لطفاً یک پروفایل انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (Person == null || Person.ProfileId != AppContext.CurrentProfileId)
+            {
+                MessageBox.Show("شخص انتخاب‌شده در پروفایل جاری وجود ندارد یا نامعتبر است.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (listTransactions.SelectedItems.Count > 0)
+            {
+                int txid = Int32.Parse(listTransactions.SelectedItems[0].Tag?.ToString() ?? "-1");
+                var transForm = new TransactionForm(PersonId, txid);
+                transForm.FormClosed += (s, e) => reloadTransactions();
+                transForm.ShowDialog();
+            }
+            else
+                MessageBox.Show("لطفاً یک ردیف را برای ویرایش انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+
         private void btnDelete_Click(object sender, EventArgs e)
         {
+            // Validate person belongs to current profile
+            if (AppContext.CurrentProfileId <= 0 || AppContext.CurrentProfile == null)
+            {
+                MessageBox.Show("پروفایل جاری تنظیم نشده است. لطفاً یک پروفایل انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (Person == null || Person.ProfileId != AppContext.CurrentProfileId)
+            {
+                MessageBox.Show("شخص انتخاب‌شده در پروفایل جاری وجود ندارد یا نامعتبر است.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
             if (listTransactions.SelectedItems.Count > 0)
             {
                 var confirmResult = MessageBox.Show($"آیا از حذف {listTransactions.SelectedItems.Count} عدد تراکنش مطمئن هستید؟",
@@ -45,12 +155,11 @@ namespace Hesabdari1
                     {
                         Database.DeleteTransactionById((int)transaction.Tag);
                     }
+                    reloadTransactions();
                 }
             }
             else
-                MessageBox.Show("لطفاً یک ردیف را برای حذف انتخاب کنید.");
-
-            reloadTransactions();
+                MessageBox.Show("لطفاً یک ردیف را برای حذف انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
 
         private void btnSave_Click(object sender, EventArgs e)
@@ -58,13 +167,92 @@ namespace Hesabdari1
             Close();
         }
 
-        private string PromptInput(string message)
+        private void btnRent_Click(object sender, EventArgs e)
         {
-            return Microsoft.VisualBasic.Interaction.InputBox(message, "ورود اطلاعات", "");
+            // Validate person belongs to current profile
+            if (AppContext.CurrentProfileId <= 0 || AppContext.CurrentProfile == null)
+            {
+                MessageBox.Show("پروفایل جاری تنظیم نشده است. لطفاً یک پروفایل انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (Person == null || Person.ProfileId != AppContext.CurrentProfileId)
+            {
+                MessageBox.Show("شخص انتخاب‌شده در پروفایل جاری وجود ندارد یا نامعتبر است.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            var rf = new RentForm(PersonId, this);
+            rf.ShowDialog();
+        }
+
+        private void listTransactions_MouseClick(object sender, MouseEventArgs e)
+        {
+            // Validate person belongs to current profile
+            if (AppContext.CurrentProfileId <= 0 || AppContext.CurrentProfile == null)
+            {
+                MessageBox.Show("پروفایل جاری تنظیم نشده است. لطفاً یک پروفایل انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (Person == null || Person.ProfileId != AppContext.CurrentProfileId)
+            {
+                MessageBox.Show("شخص انتخاب‌شده در پروفایل جاری وجود ندارد یا نامعتبر است.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (e.Button == MouseButtons.Right && listTransactions.SelectedItems.Count == 1)
+            {
+                if (MessageBox.Show("آیا از تغییر وضعیت تسویه مطمئن هستید؟", "تأیید", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                {
+                    Models.Transaction tx = Database.GetTransactionById((int)listTransactions.SelectedItems[0].Tag);
+                    Models.Transaction newtx = tx;
+                    newtx.Done = !tx.Done;
+                    Database.EditTransactionById(tx.Id, newtx);
+                    reloadTransactions();
+                }
+            }
+        }
+
+        private void ListTransactions_DoubleClick(object sender, EventArgs e)
+        {
+            // Validate person belongs to current profile
+            if (AppContext.CurrentProfileId <= 0 || AppContext.CurrentProfile == null)
+            {
+                MessageBox.Show("پروفایل جاری تنظیم نشده است. لطفاً یک پروفایل انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (Person == null || Person.ProfileId != AppContext.CurrentProfileId)
+            {
+                MessageBox.Show("شخص انتخاب‌شده در پروفایل جاری وجود ندارد یا نامعتبر است.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (listTransactions.SelectedItems.Count > 0)
+            {
+                int txid = Int32.Parse(listTransactions.SelectedItems[0].Tag?.ToString() ?? "-1");
+                var transForm = new TransactionForm(PersonId, txid);
+                transForm.FormClosed += (s, e) => reloadTransactions();
+                transForm.ShowDialog();
+            }
         }
 
         private void pictureBox1_Click(object sender, EventArgs e)
         {
+            // Validate person belongs to current profile
+            if (AppContext.CurrentProfileId <= 0 || AppContext.CurrentProfile == null)
+            {
+                MessageBox.Show("پروفایل جاری تنظیم نشده است. لطفاً یک پروفایل انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (Person == null || Person.ProfileId != AppContext.CurrentProfileId)
+            {
+                MessageBox.Show("شخص انتخاب‌شده در پروفایل جاری وجود ندارد یا نامعتبر است.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
             try
             {
                 SaveFileDialog saveFileDialog = new SaveFileDialog()
@@ -186,24 +374,25 @@ namespace Hesabdari1
             }
         }
 
-        private void ResizeColumns()
-        {
-            int totalWidth = listTransactions.ClientSize.Width;
-
-            colDate.Width = colDate.Width;
-            colType.Width = colType.Width;
-            colAmount.Width = colAmount.Width;
-            colCur.Width = colCur.Width;
-            colDone.Width = colDone.Width;
-
-            int usedWidth = colDate.Width + colType.Width + colAmount.Width + colCur.Width + colDone.Width;
-            colDesc.Width = totalWidth - usedWidth - 2;
-        }
-
         public void reloadTransactions()
         {
             try
             {
+                // Validate person belongs to current profile
+                if (AppContext.CurrentProfileId <= 0 || AppContext.CurrentProfile == null)
+                {
+                    MessageBox.Show("پروفایل جاری تنظیم نشده است. لطفاً یک پروفایل انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    Close();
+                    return;
+                }
+
+                if (Person == null || Person.ProfileId != AppContext.CurrentProfileId)
+                {
+                    MessageBox.Show("شخص انتخاب‌شده در پروفایل جاری وجود ندارد یا نامعتبر است.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    Close();
+                    return;
+                }
+
                 listTransactions.Items.Clear();
 
                 Models.Transaction[] txs = Database.GetTransactionsByPersonId(PersonId);
@@ -236,7 +425,6 @@ namespace Hesabdari1
                     listTransactions.Items.Add(item);
                 }
 
-
                 // Reapply sorting if a column is already sorted
                 if (sortColumn != -1)
                 {
@@ -250,45 +438,22 @@ namespace Hesabdari1
             }
         }
 
-        private void AccountForm_Load(object sender, EventArgs e)
+        private void ResizeColumns()
         {
-            this.Text = $"{Person.Name}";
-            this.AcceptButton = btnSave;
-            this.CancelButton = btnSave;  // Esc triggers Cancel
-            ResizeColumns();
-            Resize += (s, e) => ResizeColumns();
-            reloadTransactions();
-            cmbCur.SelectedIndex = 3;
-            cmbType.SelectedIndex = 2;
+            int totalWidth = listTransactions.ClientSize.Width;
 
-            PersianCalendar cal = new PersianCalendar();
-            DateTime today = DateTime.Now;
-            txtDayTo.Text = cal.GetDayOfMonth(today).ToString();
-            txtMonthTo.Text = cal.GetMonth(today).ToString();
-            txtYearTo.Text = cal.GetYear(today).ToString();
+            colDate.Width = colDate.Width;
+            colType.Width = colType.Width;
+            colAmount.Width = colAmount.Width;
+            colCur.Width = colCur.Width;
+            colDone.Width = colDone.Width;
 
-            txtDayFrom.Text = "01";
-            txtMonthFrom.Text = "01";
-            txtYearFrom.Text = "1390";
-
-            lblToman.Text = "";
-            lblGold.Text = "";
-            lblDollar.Text = "";
+            int usedWidth = colDate.Width + colType.Width + colAmount.Width + colCur.Width + colDone.Width;
+            colDesc.Width = totalWidth - usedWidth - 2;
         }
 
         private void listTransactions_SelectedIndexChanged(object sender, EventArgs e)
         {
-        }
-
-        private void ListTransactions_DoubleClick(object sender, EventArgs e)
-        {
-            if (listTransactions.SelectedItems.Count > 0)
-            {
-                int txid = Int32.Parse(listTransactions.SelectedItems[0].Tag?.ToString() ?? "-1");
-                var transForm = new TransactionForm(PersonId, txid);
-                transForm.FormClosed += (s, e) => reloadTransactions();
-                transForm.ShowDialog();
-            }
         }
 
         private void cmbCur_SelectedIndexChanged(object sender, EventArgs e)
@@ -298,19 +463,6 @@ namespace Hesabdari1
 
         private void label1_Click(object sender, EventArgs e)
         {
-        }
-
-        private void btnEdit_Click(object sender, EventArgs e)
-        {
-            if (listTransactions.SelectedItems.Count > 0)
-            {
-                int txid = Int32.Parse(listTransactions.SelectedItems[0].Tag?.ToString() ?? "-1");
-                var transForm = new TransactionForm(PersonId, txid);
-                transForm.FormClosed += (s, e) => reloadTransactions();
-                transForm.ShowDialog();
-            }
-            else
-                MessageBox.Show("لطفاً یک ردیف را برای ویرایش انتخاب کنید.");
         }
 
         private void cmbType_SelectedIndexChanged(object sender, EventArgs e)
@@ -326,6 +478,19 @@ namespace Hesabdari1
         {
             try
             {
+                // Validate person belongs to current profile
+                if (AppContext.CurrentProfileId <= 0 || AppContext.CurrentProfile == null)
+                {
+                    MessageBox.Show("پروفایل جاری تنظیم نشده است. لطفاً یک پروفایل انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                if (Person == null || Person.ProfileId != AppContext.CurrentProfileId)
+                {
+                    MessageBox.Show("شخص انتخاب‌شده در پروفایل جاری وجود ندارد یا نامعتبر است.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
                 txtYearTo.BackColor = Color.White;
                 txtMonthTo.BackColor = Color.White;
                 txtDayTo.BackColor = Color.White;
@@ -347,7 +512,7 @@ namespace Hesabdari1
                     MessageBox.Show("تاریخ به درستی وارد نشده است!", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
-                if(!TransactionForm.IsValidPersianDate(yearTo, monthTo, dayTo))
+                if (!TransactionForm.IsValidPersianDate(yearTo, monthTo, dayTo))
                 {
                     txtYearTo.BackColor = Color.MistyRose;
                     txtMonthTo.BackColor = Color.MistyRose;
@@ -439,29 +604,21 @@ namespace Hesabdari1
             }
         }
 
-        private void btnRent_Click(object sender, EventArgs e)
-        {
-            var rf = new RentForm(PersonId, this);
-            rf.ShowDialog();
-        }
-
-        private void listTransactions_MouseClick(object sender, MouseEventArgs e)
-        {
-            if (e.Button == MouseButtons.Right && listTransactions.SelectedItems.Count == 1)
-            {
-                if (MessageBox.Show("آیا از تغییر وضعیت تسویه مطمئن هستید؟", "تأیید", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-                {
-                    Models.Transaction tx = Database.GetTransactionById((int)listTransactions.SelectedItems[0].Tag);
-                    Models.Transaction newtx = tx;
-                    newtx.Done = !tx.Done;
-                    Database.EditTransactionById(tx.Id, newtx);
-                    reloadTransactions();
-                }
-            }
-        }
-
         private void listTransactions_ColumnClick(object sender, ColumnClickEventArgs e)
         {
+            // Validate person belongs to current profile
+            if (AppContext.CurrentProfileId <= 0 || AppContext.CurrentProfile == null)
+            {
+                MessageBox.Show("پروفایل جاری تنظیم نشده است. لطفاً یک پروفایل انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (Person == null || Person.ProfileId != AppContext.CurrentProfileId)
+            {
+                MessageBox.Show("شخص انتخاب‌شده در پروفایل جاری وجود ندارد یا نامعتبر است.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
             // Determine if the clicked column is already sorted
             if (e.Column == sortColumn)
             {
@@ -480,6 +637,11 @@ namespace Hesabdari1
 
             // Perform the sort
             listTransactions.Sort();
+        }
+
+        private string PromptInput(string message)
+        {
+            return Microsoft.VisualBasic.Interaction.InputBox(message, "ورود اطلاعات", "");
         }
     }
 

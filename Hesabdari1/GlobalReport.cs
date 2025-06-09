@@ -21,6 +21,7 @@ namespace Hesabdari1
         private bool Dones;
         private int sortColumn = -1;
         private SortOrder sortOrder = SortOrder.None; // Tracks the sort order
+
         public GlobalReport(string cur, bool all, bool dones, string dateFrom, string dateTo)
         {
             InitializeComponent();
@@ -53,7 +54,6 @@ namespace Hesabdari1
             listPeople.Sort();
         }
 
-
         private void GlobalReport_Load(object sender, EventArgs e)
         {
             lblCur.Text = Cur;
@@ -61,9 +61,17 @@ namespace Hesabdari1
             lblNumTx.Text = "0";
             lblSum.Text = "0";
 
+            // Validate current profile
+            if (AppContext.CurrentProfileId <= 0 || AppContext.CurrentProfile == null)
+            {
+                MessageBox.Show("پروفایل جاری تنظیم نشده است. لطفا یک پروفایل انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Close();
+                return;
+            }
+
             int sumTx = 0;
             decimal sumTotal = 0;
-            Person[] people = Database.GetPersons();
+            Person[] people = Database.GetPersons(AppContext.CurrentProfileId); // Filter by current profile
             var persianCalendar = new PersianCalendar();
 
             foreach (Person person in people)
@@ -76,7 +84,6 @@ namespace Hesabdari1
                     if (transaction.Currency == Cur)
                     {
                         if (transaction.Done && !Dones) continue;
-
 
                         bool TryParsePersianDate(string dateString, out DateTime result)
                         {
@@ -219,7 +226,5 @@ namespace Hesabdari1
                                 MessageBoxIcon.Error);
             }
         }
-
     }
-
 }

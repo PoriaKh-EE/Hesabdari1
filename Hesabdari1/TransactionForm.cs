@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Globalization;
 using System.Windows.Forms;
+using Hesabdari1.Models;
 
 namespace Hesabdari1
 {
@@ -18,6 +19,23 @@ namespace Hesabdari1
 
         private void TransactionForm_Load(object sender, EventArgs e)
         {
+            // Validate current profile
+            if (AppContext.CurrentProfileId <= 0 || AppContext.CurrentProfile == null)
+            {
+                MessageBox.Show("پروفایل جاری تنظیم نشده است. لطفا یک پروفایل انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Close();
+                return;
+            }
+
+            // Validate person belongs to current profile
+            var person = Database.GetPersonById(PersonId);
+            if (person == null || person.ProfileId != AppContext.CurrentProfileId)
+            {
+                MessageBox.Show("شخص انتخاب‌شده در پروفایل جاری وجود ندارد یا نامعتبر است.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Close();
+                return;
+            }
+
             this.AcceptButton = btnSave;
             this.CancelButton = btnCancel;
 
@@ -35,6 +53,14 @@ namespace Hesabdari1
                 var tx = Database.GetTransactionById(TransactionId);
                 if (tx != null)
                 {
+                    // Validate transaction belongs to the person and current profile
+                    if (tx.PersonId != PersonId)
+                    {
+                        MessageBox.Show("تراکنش انتخاب‌شده با شخص مطابقت ندارد.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        Close();
+                        return;
+                    }
+
                     cmbCurrency.Text = tx.Currency;
                     txtAmount.Text = tx.Amount.ToString(cmbCurrency.Text == "تومان" ? "N0" : "N2");
                     cmbType.Text = tx.Type;
@@ -46,11 +72,32 @@ namespace Hesabdari1
                     txtDay.Text = dateParts[2];
                     checkDone.Checked = tx.Done;
                 }
+                else
+                {
+                    MessageBox.Show("تراکنش یافت نشد.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    Close();
+                    return;
+                }
             }
         }
 
         private void btnSave_Click(object sender, EventArgs e)
         {
+            // Validate current profile
+            if (AppContext.CurrentProfileId <= 0 || AppContext.CurrentProfile == null)
+            {
+                MessageBox.Show("پروفایل جاری تنظیم نشده است. لطفا یک پروفایل انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            // Validate person belongs to current profile
+            var person = Database.GetPersonById(PersonId);
+            if (person == null || person.ProfileId != AppContext.CurrentProfileId)
+            {
+                MessageBox.Show("شخص انتخاب‌شده در پروفایل جاری وجود ندارد یا نامعتبر است.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
             txtYear.BackColor = Color.White;
             txtMonth.BackColor = Color.White;
             txtDay.BackColor = Color.White;
@@ -59,7 +106,7 @@ namespace Hesabdari1
             if (!decimal.TryParse(normalizedAmount, out decimal amount))
             {
                 txtAmount.BackColor = Color.MistyRose;
-                MessageBox.Show("مقدار درست نمی‌باشد.");
+                MessageBox.Show("مقدار درست نمی‌باشد.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -72,7 +119,7 @@ namespace Hesabdari1
                 txtYear.BackColor = Color.MistyRose;
                 txtMonth.BackColor = Color.MistyRose;
                 txtDay.BackColor = Color.MistyRose;
-                MessageBox.Show("تاریخ درست نمی‌باشد.");
+                MessageBox.Show("تاریخ درست نمی‌باشد.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -98,7 +145,8 @@ namespace Hesabdari1
 
             if (!success)
             {
-                MessageBox.Show("خطا در ثبت اطلاعات.");
+                MessageBox.Show("خطا در ثبت اطلاعات.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
             }
 
             Close();
