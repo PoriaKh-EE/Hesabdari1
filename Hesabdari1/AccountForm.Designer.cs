@@ -86,10 +86,10 @@ namespace Hesabdari1
             listTransactions.TabIndex = 1;
             listTransactions.UseCompatibleStateImageBehavior = false;
             listTransactions.View = View.Details;
+            listTransactions.ColumnClick += listTransactions_ColumnClick;
             listTransactions.SelectedIndexChanged += listTransactions_SelectedIndexChanged;
             listTransactions.DoubleClick += ListTransactions_DoubleClick;
             listTransactions.MouseClick += listTransactions_MouseClick;
-            listTransactions.ColumnClick += listTransactions_ColumnClick; // Added ColumnClick event
             // 
             // colDate
             // 
@@ -437,12 +437,12 @@ namespace Hesabdari1
             // 
             // btnDate
             // 
-            btnDate.Font = new Font("B Nazanin", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 178);
+            btnDate.Font = new Font("B Nazanin", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 178);
             btnDate.Location = new Point(279, 460);
             btnDate.Name = "btnDate";
             btnDate.Size = new Size(41, 86);
             btnDate.TabIndex = 37;
-            btnDate.Text = "برو";
+            btnDate.Text = "جمع";
             btnDate.UseVisualStyleBackColor = true;
             btnDate.Click += btnDate_Click;
             // 
