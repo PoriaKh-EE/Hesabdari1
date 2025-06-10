@@ -2,6 +2,7 @@
 using System.Globalization;
 using System.Windows.Forms;
 using Hesabdari1.Models;
+using Hesabdari1.Properties; // For Settings.settings access
 
 namespace Hesabdari1
 {
@@ -45,15 +46,39 @@ namespace Hesabdari1
             txtDay.Text = cal.GetDayOfMonth(today).ToString();
             txtMonth.Text = cal.GetMonth(today).ToString();
             txtYear.Text = cal.GetYear(today).ToString();
-            cmbCurrency.SelectedIndex = 0;
-            cmbType.SelectedIndex = 0;
 
-            if (TransactionId >= 0)
+            // Load default settings for new transactions
+            if (TransactionId < 0)
             {
+                if (!string.IsNullOrEmpty(Settings.Default.DefaultCurrency) && cmbCurrency.Items.Contains(Settings.Default.DefaultCurrency))
+                {
+                    cmbCurrency.SelectedItem = Settings.Default.DefaultCurrency;
+                }
+                else
+                {
+                    cmbCurrency.SelectedIndex = 0; // Fallback to default
+                }
+
+                if (!string.IsNullOrEmpty(Settings.Default.DefaultTransactionType) && cmbType.Items.Contains(Settings.Default.DefaultTransactionType))
+                {
+                    cmbType.SelectedItem = Settings.Default.DefaultTransactionType;
+                }
+                else
+                {
+                    cmbType.SelectedIndex = 0; // Fallback to default
+                }
+
+                txtAmount.Text = Settings.Default.DefaultAmount.ToString(cmbCurrency.SelectedItem?.ToString() == "تومان" ? "N0" : "N2");
+                checkDone.Checked = Settings.Default.DefaultDone;
+                txtDesc.Text = Settings.Default.DefaultDesc;
+            }
+            else
+            {
+                // Load existing transaction data
                 var tx = Database.GetTransactionById(TransactionId);
                 if (tx != null)
                 {
-                    // Validate transaction belongs to the person and current profile
+                    // Validate transaction belongs to the person
                     if (tx.PersonId != PersonId)
                     {
                         MessageBox.Show("تراکنش انتخاب‌شده با شخص مطابقت ندارد.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -127,6 +152,14 @@ namespace Hesabdari1
             string type = cmbType.SelectedItem?.ToString() ?? "بدهی";
             string description = string.IsNullOrWhiteSpace(txtDesc.Text) ? "بدون توضیحات" : txtDesc.Text.Trim();
             bool done = checkDone.Checked;
+
+            // Save entered values to settings
+            Settings.Default.DefaultCurrency = currency;
+            Settings.Default.DefaultTransactionType = type;
+            Settings.Default.DefaultAmount = amount;
+            Settings.Default.DefaultDone = done;
+            Settings.Default.DefaultDesc = description;
+            Settings.Default.Save();
 
             var tx = new Models.Transaction
             {

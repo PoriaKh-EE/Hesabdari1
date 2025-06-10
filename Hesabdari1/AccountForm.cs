@@ -7,6 +7,9 @@ using System.Windows;
 using OfficeOpenXml;
 using System.Drawing;
 using System.IO;
+using static System.Runtime.InteropServices.JavaScript.JSType;
+using System.Runtime.InteropServices.Marshalling;
+using System.Data;
 
 namespace Hesabdari1
 {
@@ -16,9 +19,14 @@ namespace Hesabdari1
         public int PersonId { get; set; }
         private int sortColumn = -1; // Tracks the currently sorted column
         private SortOrder sortOrder = SortOrder.None; // Tracks the sort order
+        private PersianCalendar cal;
+        private DateTime today;
 
         public AccountForm(int personId)
         {
+            cal = new PersianCalendar();
+            today = DateTime.Now;
+
             PersonId = personId;
             // Validate person belongs to current profile
             if (AppContext.CurrentProfileId <= 0 || AppContext.CurrentProfile == null)
@@ -66,9 +74,9 @@ namespace Hesabdari1
             reloadTransactions();
             cmbCur.SelectedIndex = 3;
             cmbType.SelectedIndex = 2;
+            cmbDone.SelectedIndex = 2;
 
-            PersianCalendar cal = new PersianCalendar();
-            DateTime today = DateTime.Now;
+            
             txtDayTo.Text = cal.GetDayOfMonth(today).ToString();
             txtMonthTo.Text = cal.GetMonth(today).ToString();
             txtYearTo.Text = cal.GetYear(today).ToString();
@@ -407,6 +415,19 @@ namespace Hesabdari1
                     txs = txs.Where(t => t.Currency == cmbCur.Text).ToArray();
                 }
 
+                if (cmbDone.SelectedIndex < 2)
+                {
+                    if (cmbDone.SelectedIndex == 0)
+                    {
+
+                        txs = txs.Where(t => t.Done).ToArray();
+                    }
+                    else
+                    {
+                        txs = txs.Where(t => !t.Done).ToArray();
+                    }
+                }
+
                 foreach (var tx in txs)
                 {
                     var item = new ListViewItem(tx.Date.ToString());
@@ -525,7 +546,7 @@ namespace Hesabdari1
 
                 foreach (ListViewItem item in listTransactions.Items)
                 {
-                    if (item == null || !string.IsNullOrEmpty(item.SubItems[colDone.Index].Text)) continue;
+                    if (item == null) continue;
 
                     string[] dateParts = item.SubItems[colDate.Index].Text.Split('/');
                     if (dateParts.Length != 3) continue;
@@ -643,6 +664,58 @@ namespace Hesabdari1
         {
             return Microsoft.VisualBasic.Interaction.InputBox(message, "ورود اطلاعات", "");
         }
+
+        private void comboBox1_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            reloadTransactions();
+        }
+
+        private void btnAi_Click(object sender, EventArgs e)
+        {
+            List<string> details = new();
+            foreach (ListViewItem item in listTransactions.Items)
+            {
+                if (item == null) continue;
+
+                string date = item.SubItems[colDate.Index].Text;
+                string type = item.SubItems[colType.Index].Text;
+                string cur = item.SubItems[colCur.Index].Text;
+                string amount = item.SubItems[colAmount.Index].Text.Replace(",","");
+                string desc = item.SubItems[colDesc.Index].Text;
+                string done = item.SubItems[colDone.Index].Text;
+
+                details.Add($"{date},{amount},{(type == "بدهی" ? "Debt" : "Credit")},{cur},{(string.IsNullOrEmpty(done) ? "unsetteled" : "setteled")},{(string.IsNullOrEmpty(desc) ? "بدون توضیحات" : desc)}");
+            }
+
+            // Join all transaction lines into one line with " | "
+            string joined = string.Join("\n", details);
+
+            string persian_date = $"{cal.GetYear(today)}/{cal.GetMonth(today)}/{cal.GetDayOfMonth(today)}";
+            string prompt = $@"I want you to generate a formal, professional, and friendly financial report in Persian about this person or company's account named {Person.Name}. Focus on unsettled بدهی‌ها (debts) and بستانکاری‌ها (credits), and highlight any upcoming or recurring transactions.
+
+                    Summarize the overall financial status at the end, including total unsettled debts and credits. Also, provide a final summary that includes (no more than 6 lines):
+                    - An explanation of the account situation (e.g., balanced, debt-heavy, etc.)
+                    - If there are rent relaited transactions remind them.
+                    - A suggestion if further attention is needed (e.g., settle debts soon, review large credits)
+                    - A simple, respectful thank-you
+
+                    Use formal Persian language. Round vague or large amounts to cleaner values — for example, 1,234,323 تومان should appear as حدود ۱۲۰۰۰۰۰ تومان for easier reading.
+
+                    Structure the report clearly in these sections:
+                    - وضعیت فعلی حساب
+                    - تراکنش‌های آینده
+                    - خلاصه وضعیت مالی
+
+                    Include today’s Hijri-Shamsi date: {persian_date} and the account name. The report should not exceed 50 lines.
+
+                    The input below includes transaction records in this format: date, amount, type (debt/credit), currency, settled (yes/no), and description.
+
+                    Write **only the report in Persian**, and do not mention the prompt or offer further help at the end. Close only with the max 6-line final summary as instructed. Emoji usage is not restricted.
+
+                    {joined}";
+            var aiForm = new AiReport(prompt);
+            aiForm.Show();
+        }
     }
 
     // Custom comparer for sorting ListView items
@@ -682,12 +755,12 @@ namespace Hesabdari1
                         }
                         catch
                         {
-                            returnVal = String.Compare(itemX.SubItems[col].Text, itemY.SubItems[col].Text);
+                            returnVal = string.Compare(itemX.SubItems[col].Text, itemY.SubItems[col].Text);
                         }
                     }
                     else
                     {
-                        returnVal = String.Compare(itemX.SubItems[col].Text, itemY.SubItems[col].Text);
+                        returnVal = string.Compare(itemX.SubItems[col].Text, itemY.SubItems[col].Text);
                     }
                     break;
                 case 2: // Amount column
@@ -700,7 +773,7 @@ namespace Hesabdari1
                     returnVal = amountX.CompareTo(amountY);
                     break;
                 default: // Other columns (Type, Currency, Done, Description)
-                    returnVal = String.Compare(itemX.SubItems[col].Text, itemY.SubItems[col].Text);
+                    returnVal = string.Compare(itemX.SubItems[col].Text, itemY.SubItems[col].Text);
                     break;
             }
 

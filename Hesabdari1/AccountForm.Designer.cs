@@ -34,7 +34,6 @@ namespace Hesabdari1
             label1 = new Label();
             label2 = new Label();
             cmbType = new ComboBox();
-            label3 = new Label();
             label4 = new Label();
             label5 = new Label();
             label6 = new Label();
@@ -58,6 +57,12 @@ namespace Hesabdari1
             txtDayTo = new TextBox();
             btnDate = new Button();
             btnRent = new Button();
+            btnAi = new Button();
+            label3 = new Label();
+            label7 = new Label();
+            label8 = new Label();
+            cmbDone = new ComboBox();
+            label9 = new Label();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             SuspendLayout();
             // 
@@ -82,7 +87,7 @@ namespace Hesabdari1
             listTransactions.Name = "listTransactions";
             listTransactions.RightToLeft = RightToLeft.Yes;
             listTransactions.RightToLeftLayout = true;
-            listTransactions.Size = new Size(1216, 394);
+            listTransactions.Size = new Size(1216, 373);
             listTransactions.TabIndex = 1;
             listTransactions.UseCompatibleStateImageBehavior = false;
             listTransactions.View = View.Details;
@@ -129,7 +134,7 @@ namespace Hesabdari1
             // btnAdd
             // 
             btnAdd.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
-            btnAdd.Location = new Point(20, 506);
+            btnAdd.Location = new Point(12, 468);
             btnAdd.Name = "btnAdd";
             btnAdd.Size = new Size(120, 40);
             btnAdd.TabIndex = 2;
@@ -140,7 +145,7 @@ namespace Hesabdari1
             // btnDelete
             // 
             btnDelete.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
-            btnDelete.Location = new Point(153, 460);
+            btnDelete.Location = new Point(12, 560);
             btnDelete.Name = "btnDelete";
             btnDelete.Size = new Size(120, 40);
             btnDelete.TabIndex = 3;
@@ -151,7 +156,7 @@ namespace Hesabdari1
             // btnSave
             // 
             btnSave.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
-            btnSave.Location = new Point(1106, 506);
+            btnSave.Location = new Point(1109, 560);
             btnSave.Name = "btnSave";
             btnSave.Size = new Size(120, 40);
             btnSave.TabIndex = 4;
@@ -176,7 +181,7 @@ namespace Hesabdari1
             // btnEdit
             // 
             btnEdit.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
-            btnEdit.Location = new Point(20, 460);
+            btnEdit.Location = new Point(12, 514);
             btnEdit.Name = "btnEdit";
             btnEdit.Size = new Size(120, 40);
             btnEdit.TabIndex = 7;
@@ -225,20 +230,11 @@ namespace Hesabdari1
             cmbType.TabIndex = 10;
             cmbType.SelectedIndexChanged += cmbType_SelectedIndexChanged;
             // 
-            // label3
-            // 
-            label3.AutoSize = true;
-            label3.Location = new Point(1085, 466);
-            label3.Name = "label3";
-            label3.Size = new Size(67, 23);
-            label3.TabIndex = 12;
-            label3.Text = "تراز حساب:";
-            // 
             // label4
             // 
             label4.AutoSize = true;
             label4.Font = new Font("B Nazanin", 15.75F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            label4.Location = new Point(1020, 457);
+            label4.Location = new Point(837, 475);
             label4.Name = "label4";
             label4.Size = new Size(59, 33);
             label4.TabIndex = 13;
@@ -248,7 +244,7 @@ namespace Hesabdari1
             // 
             label5.AutoSize = true;
             label5.Font = new Font("B Nazanin", 15.75F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            label5.Location = new Point(874, 457);
+            label5.Location = new Point(691, 475);
             label5.Name = "label5";
             label5.Size = new Size(47, 33);
             label5.TabIndex = 14;
@@ -258,7 +254,7 @@ namespace Hesabdari1
             // 
             label6.AutoSize = true;
             label6.Font = new Font("B Nazanin", 15.75F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            label6.Location = new Point(721, 457);
+            label6.Location = new Point(538, 475);
             label6.Name = "label6";
             label6.Size = new Size(42, 33);
             label6.TabIndex = 15;
@@ -267,7 +263,7 @@ namespace Hesabdari1
             // txtToman
             // 
             txtToman.Font = new Font("B Nazanin", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            txtToman.Location = new Point(927, 488);
+            txtToman.Location = new Point(744, 506);
             txtToman.Name = "txtToman";
             txtToman.ReadOnly = true;
             txtToman.Size = new Size(152, 38);
@@ -277,7 +273,7 @@ namespace Hesabdari1
             // txtDollar
             // 
             txtDollar.Font = new Font("B Nazanin", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            txtDollar.Location = new Point(769, 488);
+            txtDollar.Location = new Point(586, 506);
             txtDollar.Name = "txtDollar";
             txtDollar.ReadOnly = true;
             txtDollar.Size = new Size(152, 38);
@@ -286,7 +282,7 @@ namespace Hesabdari1
             // txtGold
             // 
             txtGold.Font = new Font("B Nazanin", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            txtGold.Location = new Point(608, 488);
+            txtGold.Location = new Point(425, 506);
             txtGold.Name = "txtGold";
             txtGold.ReadOnly = true;
             txtGold.Size = new Size(152, 38);
@@ -295,7 +291,7 @@ namespace Hesabdari1
             // lblToman
             // 
             lblToman.AutoSize = true;
-            lblToman.Location = new Point(1026, 528);
+            lblToman.Location = new Point(843, 546);
             lblToman.Name = "lblToman";
             lblToman.Size = new Size(53, 23);
             lblToman.TabIndex = 19;
@@ -304,7 +300,7 @@ namespace Hesabdari1
             // lblDollar
             // 
             lblDollar.AutoSize = true;
-            lblDollar.Location = new Point(868, 528);
+            lblDollar.Location = new Point(685, 546);
             lblDollar.Name = "lblDollar";
             lblDollar.Size = new Size(53, 23);
             lblDollar.TabIndex = 20;
@@ -313,7 +309,7 @@ namespace Hesabdari1
             // lblGold
             // 
             lblGold.AutoSize = true;
-            lblGold.Location = new Point(708, 528);
+            lblGold.Location = new Point(525, 546);
             lblGold.Name = "lblGold";
             lblGold.Size = new Size(52, 23);
             lblGold.TabIndex = 21;
@@ -323,7 +319,7 @@ namespace Hesabdari1
             // 
             label10.AutoSize = true;
             label10.Font = new Font("B Nazanin", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            label10.Location = new Point(535, 462);
+            label10.Location = new Point(1157, 471);
             label10.Name = "label10";
             label10.Size = new Size(67, 30);
             label10.TabIndex = 22;
@@ -333,7 +329,7 @@ namespace Hesabdari1
             // 
             label11.AutoSize = true;
             label11.Font = new Font("B Nazanin", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            label11.Location = new Point(535, 506);
+            label11.Location = new Point(1157, 515);
             label11.Name = "label11";
             label11.Size = new Size(66, 30);
             label11.TabIndex = 23;
@@ -342,7 +338,7 @@ namespace Hesabdari1
             // txtDayFrom
             // 
             txtDayFrom.Font = new Font("B Nazanin", 12F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            txtDayFrom.Location = new Point(487, 466);
+            txtDayFrom.Location = new Point(1109, 475);
             txtDayFrom.Name = "txtDayFrom";
             txtDayFrom.RightToLeft = RightToLeft.No;
             txtDayFrom.Size = new Size(42, 33);
@@ -352,7 +348,7 @@ namespace Hesabdari1
             // txtMonthFrom
             // 
             txtMonthFrom.Font = new Font("B Nazanin", 12F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            txtMonthFrom.Location = new Point(420, 466);
+            txtMonthFrom.Location = new Point(1042, 475);
             txtMonthFrom.Name = "txtMonthFrom";
             txtMonthFrom.RightToLeft = RightToLeft.No;
             txtMonthFrom.Size = new Size(42, 33);
@@ -362,7 +358,7 @@ namespace Hesabdari1
             // txtYearFrom
             // 
             txtYearFrom.Font = new Font("B Nazanin", 12F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            txtYearFrom.Location = new Point(326, 466);
+            txtYearFrom.Location = new Point(948, 475);
             txtYearFrom.Name = "txtYearFrom";
             txtYearFrom.RightToLeft = RightToLeft.No;
             txtYearFrom.Size = new Size(72, 33);
@@ -372,7 +368,7 @@ namespace Hesabdari1
             // label12
             // 
             label12.AutoSize = true;
-            label12.Location = new Point(467, 472);
+            label12.Location = new Point(1089, 481);
             label12.Name = "label12";
             label12.Size = new Size(14, 23);
             label12.TabIndex = 30;
@@ -381,7 +377,7 @@ namespace Hesabdari1
             // label13
             // 
             label13.AutoSize = true;
-            label13.Location = new Point(400, 472);
+            label13.Location = new Point(1022, 481);
             label13.Name = "label13";
             label13.Size = new Size(14, 23);
             label13.TabIndex = 31;
@@ -390,7 +386,7 @@ namespace Hesabdari1
             // label14
             // 
             label14.AutoSize = true;
-            label14.Location = new Point(400, 512);
+            label14.Location = new Point(1022, 521);
             label14.Name = "label14";
             label14.Size = new Size(14, 23);
             label14.TabIndex = 36;
@@ -399,7 +395,7 @@ namespace Hesabdari1
             // label15
             // 
             label15.AutoSize = true;
-            label15.Location = new Point(467, 512);
+            label15.Location = new Point(1089, 521);
             label15.Name = "label15";
             label15.Size = new Size(14, 23);
             label15.TabIndex = 35;
@@ -408,7 +404,7 @@ namespace Hesabdari1
             // txtYearTo
             // 
             txtYearTo.Font = new Font("B Nazanin", 12F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            txtYearTo.Location = new Point(326, 506);
+            txtYearTo.Location = new Point(948, 515);
             txtYearTo.Name = "txtYearTo";
             txtYearTo.RightToLeft = RightToLeft.No;
             txtYearTo.Size = new Size(72, 33);
@@ -418,7 +414,7 @@ namespace Hesabdari1
             // txtMonthTo
             // 
             txtMonthTo.Font = new Font("B Nazanin", 12F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            txtMonthTo.Location = new Point(420, 506);
+            txtMonthTo.Location = new Point(1042, 515);
             txtMonthTo.Name = "txtMonthTo";
             txtMonthTo.RightToLeft = RightToLeft.No;
             txtMonthTo.Size = new Size(42, 33);
@@ -428,7 +424,7 @@ namespace Hesabdari1
             // txtDayTo
             // 
             txtDayTo.Font = new Font("B Nazanin", 12F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            txtDayTo.Location = new Point(487, 506);
+            txtDayTo.Location = new Point(1109, 515);
             txtDayTo.Name = "txtDayTo";
             txtDayTo.RightToLeft = RightToLeft.No;
             txtDayTo.Size = new Size(42, 33);
@@ -438,7 +434,7 @@ namespace Hesabdari1
             // btnDate
             // 
             btnDate.Font = new Font("B Nazanin", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            btnDate.Location = new Point(279, 460);
+            btnDate.Location = new Point(901, 476);
             btnDate.Name = "btnDate";
             btnDate.Size = new Size(41, 86);
             btnDate.TabIndex = 37;
@@ -449,7 +445,7 @@ namespace Hesabdari1
             // btnRent
             // 
             btnRent.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
-            btnRent.Location = new Point(153, 506);
+            btnRent.Location = new Point(172, 468);
             btnRent.Name = "btnRent";
             btnRent.Size = new Size(120, 40);
             btnRent.TabIndex = 38;
@@ -457,11 +453,78 @@ namespace Hesabdari1
             btnRent.UseVisualStyleBackColor = true;
             btnRent.Click += btnRent_Click;
             // 
+            // btnAi
+            // 
+            btnAi.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
+            btnAi.Location = new Point(172, 516);
+            btnAi.Name = "btnAi";
+            btnAi.Size = new Size(120, 40);
+            btnAi.TabIndex = 39;
+            btnAi.Text = "دستیار";
+            btnAi.UseVisualStyleBackColor = true;
+            btnAi.Click += btnAi_Click;
+            // 
+            // label3
+            // 
+            label3.AutoSize = true;
+            label3.Font = new Font("B Nazanin", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 178);
+            label3.Location = new Point(64, 436);
+            label3.Name = "label3";
+            label3.Size = new Size(68, 30);
+            label3.TabIndex = 40;
+            label3.Text = "تراکنش:";
+            // 
+            // label7
+            // 
+            label7.AutoSize = true;
+            label7.Font = new Font("B Nazanin", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 178);
+            label7.Location = new Point(248, 436);
+            label7.Name = "label7";
+            label7.Size = new Size(44, 30);
+            label7.TabIndex = 41;
+            label7.Text = "ابزار:";
+            // 
+            // label8
+            // 
+            label8.AutoSize = true;
+            label8.Location = new Point(531, 15);
+            label8.Name = "label8";
+            label8.Size = new Size(44, 23);
+            label8.TabIndex = 43;
+            label8.Text = "تسویه:";
+            // 
+            // cmbDone
+            // 
+            cmbDone.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbDone.FormattingEnabled = true;
+            cmbDone.Items.AddRange(new object[] { "شده", "نشده", "همه" });
+            cmbDone.Location = new Point(393, 12);
+            cmbDone.Name = "cmbDone";
+            cmbDone.Size = new Size(121, 28);
+            cmbDone.TabIndex = 42;
+            cmbDone.SelectedIndexChanged += comboBox1_SelectedIndexChanged;
+            // 
+            // label9
+            // 
+            label9.AutoSize = true;
+            label9.Font = new Font("B Nazanin", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 178);
+            label9.Location = new Point(1017, 436);
+            label9.Name = "label9";
+            label9.Size = new Size(206, 30);
+            label9.TabIndex = 44;
+            label9.Text = "جمع تمام تراکنش های لیست:";
+            // 
             // AccountForm
             // 
             AutoScaleDimensions = new SizeF(9F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1234, 554);
+            ClientSize = new Size(1234, 612);
+            Controls.Add(label9);
+            Controls.Add(label8);
+            Controls.Add(cmbDone);
+            Controls.Add(label7);
+            Controls.Add(label3);
+            Controls.Add(btnAi);
             Controls.Add(btnRent);
             Controls.Add(btnDate);
             Controls.Add(label14);
@@ -485,7 +548,6 @@ namespace Hesabdari1
             Controls.Add(label6);
             Controls.Add(label5);
             Controls.Add(label4);
-            Controls.Add(label3);
             Controls.Add(label2);
             Controls.Add(cmbType);
             Controls.Add(label1);
@@ -529,7 +591,6 @@ namespace Hesabdari1
         private Label label1;
         private Label label2;
         private ComboBox cmbType;
-        private Label label3;
         private Label label4;
         private Label label5;
         private Label label6;
@@ -553,5 +614,11 @@ namespace Hesabdari1
         private TextBox txtDayTo;
         private Button btnDate;
         private Button btnRent;
+        private Button btnAi;
+        private Label label3;
+        private Label label7;
+        private Label label8;
+        private ComboBox cmbDone;
+        private Label label9;
     }
 }

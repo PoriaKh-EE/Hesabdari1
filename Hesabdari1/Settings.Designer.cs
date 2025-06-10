@@ -34,5 +34,89 @@ namespace Hesabdari1 {
                 this["LastProfileId"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("تومان")]
+        public string DefaultCurrency {
+            get {
+                return ((string)(this["DefaultCurrency"]));
+            }
+            set {
+                this["DefaultCurrency"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("بدهی")]
+        public string DefaultTransactionType {
+            get {
+                return ((string)(this["DefaultTransactionType"]));
+            }
+            set {
+                this["DefaultTransactionType"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public decimal DefaultAmount {
+            get {
+                return ((decimal)(this["DefaultAmount"]));
+            }
+            set {
+                this["DefaultAmount"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool DefaultDone {
+            get {
+                return ((bool)(this["DefaultDone"]));
+            }
+            set {
+                this["DefaultDone"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string DefaultDesc {
+            get {
+                return ((string)(this["DefaultDesc"]));
+            }
+            set {
+                this["DefaultDesc"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string apiKey {
+            get {
+                return ((string)(this["apiKey"]));
+            }
+            set {
+                this["apiKey"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("deepseek/deepseek-r1-0528:free")]
+        public string aiModel {
+            get {
+                return ((string)(this["aiModel"]));
+            }
+            set {
+                this["aiModel"] = value;
+            }
+        }
     }
 }
