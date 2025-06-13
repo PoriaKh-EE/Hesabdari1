@@ -24,24 +24,6 @@
             btnDelAll = new Button();
             label2 = new Label();
             btnReport = new Button();
-            label3 = new Label();
-            label4 = new Label();
-            label5 = new Label();
-            label6 = new Label();
-            label7 = new Label();
-            checkDones = new CheckBox();
-            label14 = new Label();
-            label15 = new Label();
-            txtYearTo = new TextBox();
-            txtMonthTo = new TextBox();
-            txtDayTo = new TextBox();
-            label13 = new Label();
-            label12 = new Label();
-            txtYearFrom = new TextBox();
-            txtMonthFrom = new TextBox();
-            txtDayFrom = new TextBox();
-            cmbCurrency = new ComboBox();
-            checkAll = new CheckBox();
             label8 = new Label();
             label9 = new Label();
             cmbProfile = new ComboBox();
@@ -49,12 +31,20 @@
             btnDelProfile = new Button();
             btnBackup = new Button();
             btnRestore = new Button();
+            label3 = new Label();
+            label4 = new Label();
+            comboBox1 = new ComboBox();
+            label5 = new Label();
+            label6 = new Label();
+            button1 = new Button();
+            label7 = new Label();
+            button2 = new Button();
             SuspendLayout();
             // 
             // btnAddPerson
             // 
             btnAddPerson.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
-            btnAddPerson.Location = new Point(400, 127);
+            btnAddPerson.Location = new Point(400, 148);
             btnAddPerson.Name = "btnAddPerson";
             btnAddPerson.Size = new Size(150, 40);
             btnAddPerson.TabIndex = 0;
@@ -69,7 +59,7 @@
             btnViewAccount.Name = "btnViewAccount";
             btnViewAccount.Size = new Size(150, 40);
             btnViewAccount.TabIndex = 1;
-            btnViewAccount.Text = "مشاهده حساب";
+            btnViewAccount.Text = "مشاهده تراکنش ها";
             btnViewAccount.UseVisualStyleBackColor = true;
             btnViewAccount.Click += btnViewAccount_Click;
             // 
@@ -99,7 +89,7 @@
             // btnDeletePerson
             // 
             btnDeletePerson.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
-            btnDeletePerson.Location = new Point(400, 219);
+            btnDeletePerson.Location = new Point(400, 240);
             btnDeletePerson.Name = "btnDeletePerson";
             btnDeletePerson.Size = new Size(150, 40);
             btnDeletePerson.TabIndex = 5;
@@ -110,7 +100,7 @@
             // btnEdit
             // 
             btnEdit.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
-            btnEdit.Location = new Point(400, 173);
+            btnEdit.Location = new Point(400, 194);
             btnEdit.Name = "btnEdit";
             btnEdit.Size = new Size(150, 40);
             btnEdit.TabIndex = 6;
@@ -120,9 +110,9 @@
             // 
             // btnDelAll
             // 
-            btnDelAll.Location = new Point(30, 362);
+            btnDelAll.Location = new Point(12, 353);
             btnDelAll.Name = "btnDelAll";
-            btnDelAll.Size = new Size(75, 23);
+            btnDelAll.Size = new Size(104, 38);
             btnDelAll.TabIndex = 7;
             btnDelAll.Text = "حذف همه";
             btnDelAll.UseVisualStyleBackColor = true;
@@ -140,199 +130,13 @@
             // btnReport
             // 
             btnReport.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
-            btnReport.Location = new Point(572, 345);
+            btnReport.Location = new Point(122, 351);
             btnReport.Name = "btnReport";
-            btnReport.Size = new Size(348, 40);
+            btnReport.Size = new Size(240, 40);
             btnReport.TabIndex = 9;
-            btnReport.Text = "دریافت";
+            btnReport.Text = "دریافت گزارش کلی";
             btnReport.UseVisualStyleBackColor = true;
             btnReport.Click += btnReport_Click;
-            // 
-            // label3
-            // 
-            label3.AutoSize = true;
-            label3.Font = new Font("B Nazanin", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            label3.Location = new Point(853, 148);
-            label3.Name = "label3";
-            label3.RightToLeft = RightToLeft.Yes;
-            label3.Size = new Size(35, 30);
-            label3.TabIndex = 10;
-            label3.Text = "ارز:";
-            label3.TextAlign = ContentAlignment.MiddleRight;
-            // 
-            // label4
-            // 
-            label4.AutoSize = true;
-            label4.Font = new Font("B Nazanin", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            label4.Location = new Point(853, 194);
-            label4.Name = "label4";
-            label4.RightToLeft = RightToLeft.Yes;
-            label4.Size = new Size(67, 30);
-            label4.TabIndex = 11;
-            label4.Text = "تاریخ از:";
-            label4.TextAlign = ContentAlignment.MiddleRight;
-            // 
-            // label5
-            // 
-            label5.Font = new Font("B Nazanin", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            label5.Location = new Point(572, 86);
-            label5.Name = "label5";
-            label5.RightToLeft = RightToLeft.Yes;
-            label5.Size = new Size(348, 30);
-            label5.TabIndex = 12;
-            label5.Text = "گزارش کلی";
-            label5.TextAlign = ContentAlignment.MiddleCenter;
-            // 
-            // label6
-            // 
-            label6.AutoSize = true;
-            label6.Font = new Font("B Nazanin", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            label6.Location = new Point(853, 240);
-            label6.Name = "label6";
-            label6.RightToLeft = RightToLeft.Yes;
-            label6.Size = new Size(66, 30);
-            label6.TabIndex = 13;
-            label6.Text = "تاریخ تا:";
-            label6.TextAlign = ContentAlignment.MiddleRight;
-            // 
-            // label7
-            // 
-            label7.AutoSize = true;
-            label7.Font = new Font("B Nazanin", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            label7.Location = new Point(768, 282);
-            label7.Name = "label7";
-            label7.RightToLeft = RightToLeft.Yes;
-            label7.Size = new Size(151, 30);
-            label7.TabIndex = 14;
-            label7.Text = "شامل تسویه شده ها؟";
-            label7.TextAlign = ContentAlignment.MiddleRight;
-            // 
-            // checkDones
-            // 
-            checkDones.AutoSize = true;
-            checkDones.Location = new Point(708, 287);
-            checkDones.Name = "checkDones";
-            checkDones.Size = new Size(43, 27);
-            checkDones.TabIndex = 15;
-            checkDones.Text = "بله";
-            checkDones.UseVisualStyleBackColor = true;
-            // 
-            // label14
-            // 
-            label14.AutoSize = true;
-            label14.Location = new Point(709, 247);
-            label14.Name = "label14";
-            label14.Size = new Size(14, 23);
-            label14.TabIndex = 46;
-            label14.Text = "/";
-            // 
-            // label15
-            // 
-            label15.AutoSize = true;
-            label15.Location = new Point(776, 247);
-            label15.Name = "label15";
-            label15.Size = new Size(14, 23);
-            label15.TabIndex = 45;
-            label15.Text = "/";
-            // 
-            // txtYearTo
-            // 
-            txtYearTo.Font = new Font("B Nazanin", 12F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            txtYearTo.Location = new Point(635, 241);
-            txtYearTo.Name = "txtYearTo";
-            txtYearTo.RightToLeft = RightToLeft.No;
-            txtYearTo.Size = new Size(72, 33);
-            txtYearTo.TabIndex = 44;
-            txtYearTo.KeyPress += ValidateNumericInput;
-            // 
-            // txtMonthTo
-            // 
-            txtMonthTo.Font = new Font("B Nazanin", 12F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            txtMonthTo.Location = new Point(729, 241);
-            txtMonthTo.Name = "txtMonthTo";
-            txtMonthTo.RightToLeft = RightToLeft.No;
-            txtMonthTo.Size = new Size(42, 33);
-            txtMonthTo.TabIndex = 43;
-            txtMonthTo.KeyPress += ValidateNumericInput;
-            // 
-            // txtDayTo
-            // 
-            txtDayTo.Font = new Font("B Nazanin", 12F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            txtDayTo.Location = new Point(796, 241);
-            txtDayTo.Name = "txtDayTo";
-            txtDayTo.RightToLeft = RightToLeft.No;
-            txtDayTo.Size = new Size(42, 33);
-            txtDayTo.TabIndex = 42;
-            txtDayTo.KeyPress += ValidateNumericInput;
-            // 
-            // label13
-            // 
-            label13.AutoSize = true;
-            label13.Location = new Point(709, 207);
-            label13.Name = "label13";
-            label13.Size = new Size(14, 23);
-            label13.TabIndex = 41;
-            label13.Text = "/";
-            // 
-            // label12
-            // 
-            label12.AutoSize = true;
-            label12.Location = new Point(776, 207);
-            label12.Name = "label12";
-            label12.Size = new Size(14, 23);
-            label12.TabIndex = 40;
-            label12.Text = "/";
-            // 
-            // txtYearFrom
-            // 
-            txtYearFrom.Font = new Font("B Nazanin", 12F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            txtYearFrom.Location = new Point(635, 201);
-            txtYearFrom.Name = "txtYearFrom";
-            txtYearFrom.RightToLeft = RightToLeft.No;
-            txtYearFrom.Size = new Size(72, 33);
-            txtYearFrom.TabIndex = 39;
-            txtYearFrom.KeyPress += ValidateNumericInput;
-            // 
-            // txtMonthFrom
-            // 
-            txtMonthFrom.Font = new Font("B Nazanin", 12F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            txtMonthFrom.Location = new Point(729, 201);
-            txtMonthFrom.Name = "txtMonthFrom";
-            txtMonthFrom.RightToLeft = RightToLeft.No;
-            txtMonthFrom.Size = new Size(42, 33);
-            txtMonthFrom.TabIndex = 38;
-            txtMonthFrom.KeyPress += ValidateNumericInput;
-            // 
-            // txtDayFrom
-            // 
-            txtDayFrom.Font = new Font("B Nazanin", 12F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            txtDayFrom.Location = new Point(796, 201);
-            txtDayFrom.Name = "txtDayFrom";
-            txtDayFrom.RightToLeft = RightToLeft.No;
-            txtDayFrom.Size = new Size(42, 33);
-            txtDayFrom.TabIndex = 37;
-            txtDayFrom.KeyPress += ValidateNumericInput;
-            // 
-            // cmbCurrency
-            // 
-            cmbCurrency.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbCurrency.Font = new Font("B Nazanin", 12F, FontStyle.Bold);
-            cmbCurrency.Items.AddRange(new object[] { "تومان", "دلار", "طلا" });
-            cmbCurrency.Location = new Point(635, 148);
-            cmbCurrency.Name = "cmbCurrency";
-            cmbCurrency.Size = new Size(203, 34);
-            cmbCurrency.TabIndex = 47;
-            // 
-            // checkAll
-            // 
-            checkAll.AutoSize = true;
-            checkAll.Location = new Point(581, 247);
-            checkAll.Name = "checkAll";
-            checkAll.Size = new Size(48, 27);
-            checkAll.TabIndex = 48;
-            checkAll.Text = "همه";
-            checkAll.UseVisualStyleBackColor = true;
-            checkAll.CheckedChanged += checkAll_CheckedChanged;
             // 
             // label8
             // 
@@ -410,11 +214,112 @@
             btnRestore.UseVisualStyleBackColor = true;
             btnRestore.Click += btnRestore_Click;
             // 
+            // label3
+            // 
+            label3.BackColor = SystemColors.Control;
+            label3.Font = new Font("B Nazanin", 18F, FontStyle.Bold | FontStyle.Italic | FontStyle.Underline, GraphicsUnit.Point, 178);
+            label3.ForeColor = Color.OrangeRed;
+            label3.Location = new Point(368, 89);
+            label3.Name = "label3";
+            label3.RightToLeft = RightToLeft.No;
+            label3.Size = new Size(182, 38);
+            label3.TabIndex = 56;
+            label3.Text = "بدهی/بستانکاری";
+            label3.TextAlign = ContentAlignment.MiddleRight;
+            // 
+            // label4
+            // 
+            label4.BackColor = SystemColors.Control;
+            label4.Font = new Font("B Nazanin", 18F, FontStyle.Bold | FontStyle.Italic | FontStyle.Underline, GraphicsUnit.Point, 178);
+            label4.ForeColor = SystemColors.MenuHighlight;
+            label4.Location = new Point(738, 94);
+            label4.Name = "label4";
+            label4.RightToLeft = RightToLeft.No;
+            label4.Size = new Size(182, 38);
+            label4.TabIndex = 57;
+            label4.Text = "مدیریت حساب";
+            label4.TextAlign = ContentAlignment.MiddleRight;
+            // 
+            // comboBox1
+            // 
+            comboBox1.DropDownStyle = ComboBoxStyle.DropDownList;
+            comboBox1.Font = new Font("B Nazanin", 18F, FontStyle.Bold, GraphicsUnit.Point, 178);
+            comboBox1.FormattingEnabled = true;
+            comboBox1.Location = new Point(581, 162);
+            comboBox1.Name = "comboBox1";
+            comboBox1.RightToLeft = RightToLeft.Yes;
+            comboBox1.Size = new Size(257, 46);
+            comboBox1.TabIndex = 58;
+            // 
+            // label5
+            // 
+            label5.BackColor = SystemColors.Control;
+            label5.Font = new Font("B Nazanin", 14.25F, FontStyle.Regular, GraphicsUnit.Point, 178);
+            label5.Location = new Point(858, 162);
+            label5.Name = "label5";
+            label5.RightToLeft = RightToLeft.No;
+            label5.Size = new Size(72, 38);
+            label5.TabIndex = 59;
+            label5.Text = ":حساب";
+            label5.TextAlign = ContentAlignment.MiddleRight;
+            // 
+            // label6
+            // 
+            label6.BackColor = SystemColors.Control;
+            label6.Font = new Font("B Nazanin", 14.25F, FontStyle.Regular, GraphicsUnit.Point, 178);
+            label6.Location = new Point(858, 240);
+            label6.Name = "label6";
+            label6.RightToLeft = RightToLeft.No;
+            label6.Size = new Size(72, 38);
+            label6.TabIndex = 60;
+            label6.Text = ":موجودی";
+            label6.TextAlign = ContentAlignment.MiddleRight;
+            // 
+            // button1
+            // 
+            button1.Font = new Font("B Nazanin", 12F, FontStyle.Bold, GraphicsUnit.Point, 178);
+            button1.Location = new Point(770, 351);
+            button1.Name = "button1";
+            button1.Size = new Size(150, 40);
+            button1.TabIndex = 61;
+            button1.Text = "خروج";
+            button1.UseVisualStyleBackColor = true;
+            // 
+            // label7
+            // 
+            label7.BackColor = SystemColors.Control;
+            label7.Font = new Font("B Nazanin", 14.25F, FontStyle.Regular, GraphicsUnit.Point, 178);
+            label7.Location = new Point(766, 240);
+            label7.Name = "label7";
+            label7.RightToLeft = RightToLeft.No;
+            label7.Size = new Size(72, 38);
+            label7.TabIndex = 62;
+            label7.Text = "صفر تومان ";
+            label7.TextAlign = ContentAlignment.MiddleRight;
+            // 
+            // button2
+            // 
+            button2.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
+            button2.Location = new Point(770, 305);
+            button2.Name = "button2";
+            button2.Size = new Size(150, 40);
+            button2.TabIndex = 63;
+            button2.Text = "مدیریت حساب ها";
+            button2.UseVisualStyleBackColor = true;
+            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(9F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(932, 397);
+            Controls.Add(button2);
+            Controls.Add(label7);
+            Controls.Add(button1);
+            Controls.Add(label6);
+            Controls.Add(label5);
+            Controls.Add(comboBox1);
+            Controls.Add(label4);
+            Controls.Add(label3);
             Controls.Add(btnRestore);
             Controls.Add(btnBackup);
             Controls.Add(btnDelProfile);
@@ -422,24 +327,6 @@
             Controls.Add(cmbProfile);
             Controls.Add(label9);
             Controls.Add(label8);
-            Controls.Add(checkAll);
-            Controls.Add(cmbCurrency);
-            Controls.Add(label14);
-            Controls.Add(label15);
-            Controls.Add(txtYearTo);
-            Controls.Add(txtMonthTo);
-            Controls.Add(txtDayTo);
-            Controls.Add(label13);
-            Controls.Add(label12);
-            Controls.Add(txtYearFrom);
-            Controls.Add(txtMonthFrom);
-            Controls.Add(txtDayFrom);
-            Controls.Add(checkDones);
-            Controls.Add(label7);
-            Controls.Add(label6);
-            Controls.Add(label5);
-            Controls.Add(label4);
-            Controls.Add(label3);
             Controls.Add(btnReport);
             Controls.Add(label2);
             Controls.Add(btnDelAll);
@@ -458,7 +345,6 @@
             Text = "نرم‌افزار حسابداری";
             Load += MainForm_Load;
             ResumeLayout(false);
-            PerformLayout();
         }
 
         #endregion
@@ -472,24 +358,6 @@
         private Button btnDelAll;
         private Label label2;
         private Button btnReport;
-        private Label label3;
-        private Label label4;
-        private Label label5;
-        private Label label6;
-        private Label label7;
-        private CheckBox checkDones;
-        private Label label14;
-        private Label label15;
-        private TextBox txtYearTo;
-        private TextBox txtMonthTo;
-        private TextBox txtDayTo;
-        private Label label13;
-        private Label label12;
-        private TextBox txtYearFrom;
-        private TextBox txtMonthFrom;
-        private TextBox txtDayFrom;
-        private ComboBox cmbCurrency;
-        private CheckBox checkAll;
 
         private void ValidateNumericInput(object sender, KeyPressEventArgs e)
         {
@@ -518,5 +386,13 @@
         private Button btnDelProfile;
         private Button btnBackup;
         private Button btnRestore;
+        private Label label3;
+        private Label label4;
+        private ComboBox comboBox1;
+        private Label label5;
+        private Label label6;
+        private Button button1;
+        private Label label7;
+        private Button button2;
     }
 }

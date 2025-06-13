@@ -164,7 +164,7 @@ namespace Hesabdari1
             var tx = new Models.Transaction
             {
                 PersonId = PersonId,
-                Amount = (double)amount,
+                Amount = amount,
                 Date = $"{year}/{month:D2}/{day:D2}",
                 Type = type,
                 Description = description,

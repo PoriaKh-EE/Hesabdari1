@@ -1,0 +1,19 @@
+﻿using Microsoft.Office.Interop.Excel;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Hesabdari1.Models
+{
+    public class BankAccount()
+    {
+
+        public int Id { get; set; } = -1;
+        public int Name { get; set; } = -1;
+        public int Balance { get; set; } = 0;
+
+        public string Currency { get; set; } = "";
+    }
+}

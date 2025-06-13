@@ -76,13 +76,7 @@ namespace Hesabdari1
 
             // Initialize other controls
             LoadPersons();
-            cmbCurrency.Text = cmbCurrency.Items[0].ToString();
-            txtYearFrom.Text = "1390"; txtMonthFrom.Text = "01"; txtDayFrom.Text = "01";
-            PersianCalendar cal = new PersianCalendar();
-            DateTime today = DateTime.Now;
-            txtDayTo.Text = cal.GetDayOfMonth(today).ToString();
-            txtMonthTo.Text = cal.GetMonth(today).ToString();
-            txtYearTo.Text = cal.GetYear(today).ToString();
+
         }
 
         private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
@@ -277,27 +271,8 @@ namespace Hesabdari1
 
             try
             {
-                int dayFrom = Convert.ToInt32(txtDayFrom.Text);
-                int dayTo = Convert.ToInt32(txtDayTo.Text);
-                int monthFrom = Convert.ToInt32(txtMonthFrom.Text);
-                int monthTo = Convert.ToInt32(txtMonthTo.Text);
-                int yearFrom = Convert.ToInt32(txtYearFrom.Text);
-                int yearTo = Convert.ToInt32(txtYearTo.Text);
 
-                if (!TransactionForm.IsValidPersianDate(yearFrom, monthFrom, dayFrom) ||
-                    !TransactionForm.IsValidPersianDate(yearTo, monthTo, dayTo))
-                {
-                    MessageBox.Show("تاریخ به درستی وارد نشده است!", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    return;
-                }
-
-                bool all = checkAll.Checked;
-                bool dones = checkDones.Checked;
-                string startDate = $"{yearFrom:0000}/{monthFrom:00}/{dayFrom:00}";
-                string endDate = $"{yearTo:0000}/{monthTo:00}/{dayTo:00}";
-                string currency = cmbCurrency.SelectedItem?.ToString() ?? "تومان";
-
-                GlobalReport globalReport = new GlobalReport(currency, all, dones, startDate, endDate);
+                GlobalReport globalReport = new GlobalReport();
                 globalReport.FormClosed += (s, e) => LoadPersons();
                 globalReport.ShowDialog();
             }
@@ -508,22 +483,6 @@ namespace Hesabdari1
             }
         }
 
-        private void checkAll_CheckedChanged(object sender, EventArgs e)
-        {
-            if (checkAll.Checked)
-            {
-                txtDayFrom.ReadOnly = true; txtDayTo.ReadOnly = true;
-                txtMonthFrom.ReadOnly = true; txtMonthTo.ReadOnly = true;
-                txtYearFrom.ReadOnly = true; txtYearTo.ReadOnly = true;
-            }
-            else
-            {
-                txtDayFrom.ReadOnly = false; txtDayTo.ReadOnly = false;
-                txtMonthFrom.ReadOnly = false; txtMonthTo.ReadOnly = false;
-                txtYearFrom.ReadOnly = false; txtYearTo.ReadOnly = false;
-            }
-        }
-
         public class ListBoxItem
         {
             public string Name { get; set; }
@@ -652,6 +611,7 @@ namespace Hesabdari1
                 }
             }
         }
+
     }
 
     public static class AppContext

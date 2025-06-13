@@ -330,7 +330,7 @@ namespace Hesabdari1
             {
                 Database.AddTransaction(new Models.Transaction
                 {
-                    Amount = (double)tx.Amount,
+                    Amount = tx.Amount,
                     Date = tx.TransactionDate,
                     Type = "بستانکاری",
                     Currency = "تومان",

@@ -4,6 +4,9 @@ using Hesabdari1.Models;
 using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
+using System.Data.SQLite;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.Rebar;
+using System.Security.Cryptography.Xml;
 
 namespace Hesabdari1
 {
@@ -31,38 +34,73 @@ namespace Hesabdari1
                 var cmd = conn.CreateCommand();
                 cmd.CommandText = @"
                     CREATE TABLE IF NOT EXISTS Profiles (
-                        Id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        Name TEXT NOT NULL UNIQUE,
-                        Type TEXT DEFAULT 'Personal',
-                        CreatedAt TEXT DEFAULT CURRENT_TIMESTAMP
-                    );
+                    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    Name TEXT NOT NULL UNIQUE,
+                    Type TEXT DEFAULT 'Personal',
+                    CreatedAt TEXT DEFAULT CURRENT_TIMESTAMP
+                );
 
-                    CREATE TABLE IF NOT EXISTS Persons (
-                        Id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        Name TEXT NOT NULL,
-                        Phone TEXT,
-                        Email TEXT,
-                        Address TEXT,
-                        Notes TEXT,
-                        ProfileId INTEGER NOT NULL DEFAULT 1 REFERENCES Profiles(Id) ON DELETE CASCADE
-                    );
+                CREATE TABLE IF NOT EXISTS Persons (
+                    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    Name TEXT NOT NULL,
+                    Phone TEXT,
+                    Email TEXT,
+                    Address TEXT,
+                    Notes TEXT,
+                    ProfileId INTEGER NOT NULL DEFAULT 1 REFERENCES Profiles(Id) ON DELETE CASCADE
+                );
 
-                    CREATE TABLE IF NOT EXISTS Transactions (
-                        Id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        PersonId INTEGER NOT NULL,
-                        Date TEXT NOT NULL,
-                        Type TEXT NOT NULL,
-                        Amount REAL NOT NULL,
-                        Currency TEXT NOT NULL,
-                        Description TEXT,
-                        Done INTEGER NOT NULL DEFAULT 0,
-                        FOREIGN KEY(PersonId) REFERENCES Persons(Id) ON DELETE CASCADE
-                    );
+                CREATE TABLE IF NOT EXISTS BankAccount (
+                    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    Name TEXT NOT NULL,
+                    Balance REAL NOT NULL DEFAULT 0,
+                    Currency TEXT NOT NULL,
+                    CreatedAt TEXT DEFAULT CURRENT_TIMESTAMP
+                );
 
-                    INSERT OR IGNORE INTO Profiles (Id, Name) VALUES (1, 'Default');
-                ";
+                CREATE TABLE IF NOT EXISTS BankTransaction (
+                    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    BankId INTEGER NOT NULL,
+                    Amount REAL NOT NULL DEFAULT 0,
+                    BalanceBefore REAL NOT NULL,
+                    BalanceAfter REAL, -- optional but useful
+                    Type TEXT CHECK(Type IN ('deposit', 'withdrawal')) NOT NULL,
+                    TransactionDate TEXT DEFAULT CURRENT_TIMESTAMP,
+                    Description TEXT,
+                    FOREIGN KEY (BankId) REFERENCES BankAccount(Id) ON DELETE CASCADE
+                );
+
+
+                -- Create Transactions without SettleId to break circular dependency
+                CREATE TABLE IF NOT EXISTS Transactions (
+                    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    PersonId INTEGER NOT NULL,
+                    Date TEXT NOT NULL,
+                    Type TEXT NOT NULL,
+                    Amount REAL NOT NULL,
+                    Currency TEXT NOT NULL,
+                    Description TEXT,
+                    Done INTEGER NOT NULL DEFAULT 0,
+                    RecordedAt TEXT DEFAULT CURRENT_TIMESTAMP,
+                    FOREIGN KEY(PersonId) REFERENCES Persons(Id) ON DELETE CASCADE
+                );
+
+                -- Create TransactionSettlement AFTER Transactions
+                CREATE TABLE IF NOT EXISTS TransactionSettlement (
+                    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    TxId INTEGER NOT NULL UNIQUE,  -- Added UNIQUE to enforce 1:1 relationship
+                    BankTransactionId INTEGER,
+                    Date TEXT NOT NULL,
+                    FOREIGN KEY(TxId) REFERENCES Transactions(Id) ON DELETE CASCADE,
+                    FOREIGN KEY(BankTransactionId) REFERENCES BankTransaction(Id) ON DELETE SET NULL
+                );
+
+            ";
                 cmd.ExecuteNonQuery();
             }
+
+            
+
         }
 
         #region Profile Methods
@@ -431,7 +469,7 @@ namespace Hesabdari1
                             PersonId = reader.GetInt32(1),
                             Date = reader.GetString(2),
                             Type = reader.GetString(3),
-                            Amount = reader.GetDouble(4),
+                            Amount = reader.GetDecimal(4),
                             Currency = reader.GetString(5),
                             Description = reader.IsDBNull(6) ? "" : reader.GetString(6),
                             Done = reader.GetInt32(7) == 1
@@ -463,7 +501,7 @@ namespace Hesabdari1
                             PersonId = reader.GetInt32(1),
                             Date = reader.GetString(2),
                             Type = reader.GetString(3),
-                            Amount = reader.GetDouble(4),
+                            Amount = reader.GetDecimal(4),
                             Currency = reader.GetString(5),
                             Description = reader.IsDBNull(6) ? "" : reader.GetString(6),
                             Done = reader.GetInt32(7) == 1
@@ -498,7 +536,253 @@ namespace Hesabdari1
                                 PersonId = reader.GetInt32(1),
                                 Date = reader.GetString(2),
                                 Type = reader.GetString(3),
-                                Amount = reader.GetDouble(4),
+                                Amount = reader.GetDecimal(4),
+                                Currency = reader.GetString(5),
+                                Description = reader.IsDBNull(6) ? null : reader.GetString(6),
+                                Done = reader.GetInt32(7) == 1
+                            };
+                        }
+                        return null;
+                    }
+                }
+            }
+        }
+
+        public static bool EditTransactionById(int transactionId, Transaction newTx)
+        {
+            if (newTx == null)
+            {
+                throw new ArgumentNullException(nameof(newTx));
+            }
+
+            using (var conn = GetConnection())
+            {
+                try
+                {
+                    conn.Open();
+                    using (var cmd = conn.CreateCommand())
+                    {
+                        cmd.CommandText = @"
+                    UPDATE Transactions 
+                    SET Date = @Date, 
+                        Type = @Type, 
+                        Amount = @Amount, 
+                        Currency = @Currency, 
+                        Description = @Description,
+                        Done = @Done
+                    WHERE Id = @Id";
+                        cmd.Parameters.AddWithValue("@Id", transactionId);
+                        cmd.Parameters.AddWithValue("@Date", newTx.Date);
+                        cmd.Parameters.AddWithValue("@Type", newTx.Type);
+                        cmd.Parameters.AddWithValue("@Amount", newTx.Amount);
+                        cmd.Parameters.AddWithValue("@Currency", newTx.Currency);
+                        cmd.Parameters.AddWithValue("@Description",
+                            string.IsNullOrEmpty(newTx.Description) ? (object)DBNull.Value : newTx.Description);
+                        cmd.Parameters.AddWithValue("@Done", newTx.Done ? 1 : 0);
+
+                        int rowsAffected = cmd.ExecuteNonQuery();
+                        return rowsAffected > 0;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    throw;
+                }
+            }
+        }
+
+        public static bool DeleteTransactionById(int transactionId)
+        {
+            using (var conn = GetConnection())
+            {
+                try
+                {
+                    conn.Open();
+                    using (var cmd = conn.CreateCommand())
+                    {
+                        cmd.CommandText = "DELETE FROM Transactions WHERE Id = @Id";
+                        cmd.Parameters.AddWithValue("@Id", transactionId);
+
+                        int rowsAffected = cmd.ExecuteNonQuery();
+                        return rowsAffected > 0;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    throw;
+                }
+            }
+        }
+
+        public static bool DeleteTransactions()
+        {
+            using (var conn = GetConnection())
+            {
+                try
+                {
+                    conn.Open();
+                    using (var cmd = conn.CreateCommand())
+                    {
+                        cmd.CommandText = "DELETE FROM Transactions";
+
+                        int rowsAffected = cmd.ExecuteNonQuery();
+                        return rowsAffected > 0;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    throw;
+                }
+            }
+        }
+        #endregion
+
+        #region TransactionSettlements Methods
+        public static bool AddTransactionSettlement(TransactionSettlement transactionS)
+        {
+            using (var conn = GetConnection())
+            {
+                conn.Open();
+                using var cmd = conn.CreateCommand();
+                cmd.CommandText = "INSERT INTO TransactionSettlement (BankTransactionId, TxId, Date) VALUES (@banktransactionid, @txid, @date)";
+                cmd.Parameters.AddWithValue("@txid", transactionS.TxId);
+                cmd.Parameters.AddWithValue("@banktransactionid", transactionS.BankTransactionId);
+                cmd.Parameters.AddWithValue("@date", transactionS.Date);
+                int rows = 0;
+
+                try
+                {
+                    rows = cmd.ExecuteNonQuery();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"AddTransactionSettlement Error: {ex.Message}");
+                    return false;
+                }
+
+                if (transactionS.BankTransactionId > 0)
+                {
+                    /*
+                     CREATE TABLE IF NOT EXISTS BankTransaction (
+                    Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    BankId INTEGER NOT NULL,
+                    Amount REAL NOT NULL DEFAULT 0,
+                    BalanceBefore REAL NOT NULL,
+                    BalanceAfter REAL, --optional but useful
+                    Type TEXT CHECK(Type IN('deposit', 'withdrawal')) NOT NULL,
+                    TransactionDate TEXT DEFAULT CURRENT_TIMESTAMP,
+                    Description TEXT,
+                    FOREIGN KEY(BankId) REFERENCES BankAccount(Id) ON DELETE CASCADE
+                    );
+                    */
+                    conn.Open();
+                    cmd.CommandText = "INSERT INTO (BankTransactionId, TxId, Date) VALUES (@banktransactionid, @txid, @date)";
+                    cmd.Parameters.AddWithValue("@txid", transactionS.TxId);
+                    cmd.Parameters.AddWithValue("@banktransactionid", transactionS.BankTransactionId);
+                    cmd.Parameters.AddWithValue("@date", transactionS.Date);
+
+                    try
+                    {
+                        cmd.ExecuteNonQuery();
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show($"AddTransactionSettlement Error: {ex.Message}");
+                        return false;
+                    }
+                }
+
+                return rows > 0;
+            }
+        }
+
+        public static Transaction[] GetTransactions()
+        {
+            using (var conn = GetConnection())
+            {
+                conn.Open();
+                var cmd = conn.CreateCommand();
+                cmd.CommandText = "SELECT Id, PersonId, Date, Type, Amount, Currency, Description, Done FROM Transactions";
+
+                using (var reader = cmd.ExecuteReader())
+                {
+                    var txs = new List<Transaction>();
+                    while (reader.Read())
+                    {
+                        var tx = new Transaction
+                        {
+                            Id = reader.GetInt32(0),
+                            PersonId = reader.GetInt32(1),
+                            Date = reader.GetString(2),
+                            Type = reader.GetString(3),
+                            Amount = reader.GetDecimal(4),
+                            Currency = reader.GetString(5),
+                            Description = reader.IsDBNull(6) ? "" : reader.GetString(6),
+                            Done = reader.GetInt32(7) == 1
+                        };
+                        txs.Add(tx);
+                    }
+                    return txs.ToArray();
+                }
+            }
+        }
+
+        public static Transaction[] GetTransactionsByPersonId(int personId)
+        {
+            using (var conn = GetConnection())
+            {
+                conn.Open();
+                var cmd = conn.CreateCommand();
+                cmd.CommandText = "SELECT Id, PersonId, Date, Type, Amount, Currency, Description, Done FROM Transactions WHERE PersonId = @PersonId";
+                cmd.Parameters.AddWithValue("@PersonId", personId);
+
+                using (var reader = cmd.ExecuteReader())
+                {
+                    var txs = new List<Transaction>();
+                    while (reader.Read())
+                    {
+                        var tx = new Transaction
+                        {
+                            Id = reader.GetInt32(0),
+                            PersonId = reader.GetInt32(1),
+                            Date = reader.GetString(2),
+                            Type = reader.GetString(3),
+                            Amount = reader.GetDecimal(4),
+                            Currency = reader.GetString(5),
+                            Description = reader.IsDBNull(6) ? "" : reader.GetString(6),
+                            Done = reader.GetInt32(7) == 1
+                        };
+                        txs.Add(tx);
+                    }
+                    return txs.ToArray();
+                }
+            }
+        }
+
+        public static Transaction GetTransactionById(int transactionId)
+        {
+            using (var conn = GetConnection())
+            {
+                conn.Open();
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.CommandText = @"
+                SELECT Id, PersonId, Date, Type, Amount, Currency, Description, Done 
+                FROM Transactions 
+                WHERE Id = @TransactionId";
+                    cmd.Parameters.AddWithValue("@TransactionId", transactionId);
+
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            return new Transaction
+                            {
+                                Id = reader.GetInt32(0),
+                                PersonId = reader.GetInt32(1),
+                                Date = reader.GetString(2),
+                                Type = reader.GetString(3),
+                                Amount = reader.GetDecimal(4),
                                 Currency = reader.GetString(5),
                                 Description = reader.IsDBNull(6) ? null : reader.GetString(6),
                                 Done = reader.GetInt32(7) == 1
