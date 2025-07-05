@@ -67,11 +67,11 @@
             // 
             lstPeople.Font = new Font("B Nazanin", 13F, FontStyle.Bold);
             lstPeople.FormattingEnabled = true;
-            lstPeople.ItemHeight = 27;
+            lstPeople.ItemHeight = 35;
             lstPeople.Location = new Point(12, 127);
             lstPeople.Name = "lstPeople";
             lstPeople.RightToLeft = RightToLeft.Yes;
-            lstPeople.Size = new Size(350, 220);
+            lstPeople.Size = new Size(350, 214);
             lstPeople.TabIndex = 3;
             lstPeople.SelectedIndexChanged += lstPeople_SelectedIndexChanged;
             lstPeople.DoubleClick += lstPeople_DoubleClick;
@@ -166,7 +166,7 @@
             cmbProfile.Location = new Point(581, 13);
             cmbProfile.Name = "cmbProfile";
             cmbProfile.RightToLeft = RightToLeft.Yes;
-            cmbProfile.Size = new Size(257, 46);
+            cmbProfile.Size = new Size(257, 55);
             cmbProfile.TabIndex = 51;
             cmbProfile.SelectedIndexChanged += cmbProfile_SelectedIndexChanged;
             // 
@@ -248,7 +248,7 @@
             comboBox1.Location = new Point(581, 162);
             comboBox1.Name = "comboBox1";
             comboBox1.RightToLeft = RightToLeft.Yes;
-            comboBox1.Size = new Size(257, 46);
+            comboBox1.Size = new Size(257, 55);
             comboBox1.TabIndex = 58;
             // 
             // label5
@@ -284,6 +284,7 @@
             button1.TabIndex = 61;
             button1.Text = "خروج";
             button1.UseVisualStyleBackColor = true;
+            button1.Click += button1_Click_1;
             // 
             // label7
             // 
@@ -309,7 +310,7 @@
             // 
             // MainForm
             // 
-            AutoScaleDimensions = new SizeF(9F, 20F);
+            AutoScaleDimensions = new SizeF(13F, 27F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(932, 397);
             Controls.Add(button2);

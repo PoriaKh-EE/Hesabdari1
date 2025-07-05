@@ -517,6 +517,22 @@ namespace Hesabdari1
                         string dbPath = "data.db"; // Application's database path
                         string backupPath = openFileDialog.FileName;
 
+
+                        // Get absolute paths for comparison
+                        string currentDbFullPath = Path.GetFullPath(dbPath);
+                        string selectedBackupFullPath = Path.GetFullPath(backupPath);
+
+                        // Prevent using application's active DB as backup
+                        if (string.Equals(currentDbFullPath, selectedBackupFullPath, StringComparison.OrdinalIgnoreCase))
+                        {
+                            MessageBox.Show(
+                                "انتخاب فایل پایگاه داده فعلی به عنوان نسخه پشتیبان مجاز نیست.",
+                                "خطا",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Error);
+                            return;
+                        }
+
                         // Validate backup file by attempting to open it
                         using (var testConn = new SqliteConnection($"Data Source={backupPath}"))
                         {
@@ -612,6 +628,10 @@ namespace Hesabdari1
             }
         }
 
+        private void button1_Click_1(object sender, EventArgs e)
+        {
+            Close();
+        }
     }
 
     public static class AppContext
