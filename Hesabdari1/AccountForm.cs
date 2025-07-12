@@ -710,7 +710,7 @@ namespace Hesabdari1
 
                     The input below includes transaction records in this format: date, amount, type (debt/credit), currency, settled (yes/no), and description.
 
-                    Write **only the report in Persian**, and do not mention the prompt or offer further help at the end. Close only with the max 6-line final summary as instructed. Emoji usage is not restricted.
+                    Write **only the report in Persian**, and do not mention the prompt or the prompt structure or offer further help at the end. Close only with the max 6-line final summary as instructed. Emoji usage is not restricted.
 
                     {joined}";
             var aiForm = new AiReport(prompt);

@@ -1,15 +1,17 @@
-﻿using Hesabdari1.Models;
-using Microsoft.Data.Sqlite;
-using System;
+﻿using System;
 using System.Drawing;
 using System.Globalization;
+using System.Linq;
 using System.Windows.Forms;
+using Hesabdari1.Models;
+using Microsoft.Data.Sqlite;
 
 namespace Hesabdari1
 {
     public partial class MainForm : Form
     {
         public int selectedId { get; set; } = -1;
+        public int BankId { get; set; } = -1;
 
         public MainForm()
         {
@@ -31,10 +33,10 @@ namespace Hesabdari1
             if (profiles.Length == 0)
             {
                 MessageBox.Show("هیچ پروفایلی یافت نشد. لطفاً یک پروفایل جدید ایجاد کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                btnAddProfile_Click(sender, e); // Prompt to create a profile
+                btnAddProfile_Click(sender, e);
                 if (cmbProfile.Items.Count == 0)
                 {
-                    Close(); // Exit if no profile is created
+                    Close();
                     return;
                 }
             }
@@ -74,21 +76,98 @@ namespace Hesabdari1
                 }
             }
 
+            // Initialize bank accounts
+            PopulateBankAccountsComboBox();
+
             // Initialize other controls
             LoadPersons();
+        }
 
+        private void PopulateBankAccountsComboBox()
+        {
+            try
+            {
+                cmbBankAccount.Items.Clear();
+                var bankAccounts = Database.GetBankAccounts();
+                if (bankAccounts.Count == 0)
+                {
+                    var result = MessageBox.Show(
+                        "هیچ حساب بانکی یافت نشد. آیا می‌خواهید یک حساب جدید ایجاد کنید؟",
+                        "ایجاد حساب بانکی",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Question);
+                    if (result == DialogResult.Yes)
+                    {
+                        var bankManageForm = new BankManage(-1);
+                        bankManageForm.FormClosed += (s, args) => PopulateBankAccountsComboBox();
+                        bankManageForm.ShowDialog();
+                    }
+                    else
+                    {
+                        lblBalance.Text = "0.00";
+                        lblBalance.ForeColor = Color.Black;
+                        BankId = -1;
+                    }
+                    return;
+                }
+
+
+                cmbBankAccount.DisplayMember = "Name";
+                cmbBankAccount.ValueMember = "Id";
+                cmbBankAccount.Items.AddRange(bankAccounts.ToArray());
+
+                // Select the bank account matching BankId
+                if (BankId > 0)
+                {
+                    for (int i = 0; i < cmbBankAccount.Items.Count; i++)
+                    {
+                        if (((BankAccount)cmbBankAccount.Items[i]).Id == BankId)
+                        {
+                            cmbBankAccount.SelectedIndex = i;
+                            break;
+                        }
+                    }
+                }
+                else if (cmbBankAccount.Items.Count > 0)
+                {
+                    cmbBankAccount.SelectedIndex = 0;
+                }
+
+                // Update balance display
+                UpdateBalanceDisplay();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"خطا در بارگذاری حساب‌های بانکی: {ex.Message}", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                lblBalance.Text = "0.00";
+                lblBalance.ForeColor = Color.Black;
+                BankId = -1;
+            }
+        }
+
+        private void UpdateBalanceDisplay()
+        {
+            if (cmbBankAccount.SelectedItem != null)
+            {
+                var selectedBank = (BankAccount)cmbBankAccount.SelectedItem;
+                lblBalance.Text = selectedBank.Currency == "تومان" ? $"{selectedBank.Balance:N0} {selectedBank.Currency}" : $"{selectedBank.Balance:N2} {selectedBank.Currency}";
+                lblBalance.ForeColor = selectedBank.Balance >= 0 ? Color.Black : Color.Red;
+            }
+            else
+            {
+                lblBalance.Text = "0.00";
+                lblBalance.ForeColor = Color.Black;
+            }
         }
 
         private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
         {
-            // Save the current profile ID to settings
             Settings.Default.LastProfileId = AppContext.CurrentProfileId;
             Settings.Default.Save();
         }
 
         private void btnAddPerson_Click(object sender, EventArgs e)
         {
-            // Validate current profile
             if (AppContext.CurrentProfileId <= 0 || AppContext.CurrentProfile == null)
             {
                 MessageBox.Show("پروفایل جاری تنظیم نشده است. لطفاً یک پروفایل انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -102,7 +181,6 @@ namespace Hesabdari1
 
         private void btnViewAccount_Click(object sender, EventArgs e)
         {
-            // Validate current profile
             if (AppContext.CurrentProfileId <= 0 || AppContext.CurrentProfile == null)
             {
                 MessageBox.Show("پروفایل جاری تنظیم نشده است. لطفاً یک پروفایل انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -111,7 +189,6 @@ namespace Hesabdari1
 
             if (selectedId >= 0)
             {
-                // Validate person belongs to current profile
                 var person = Database.GetPersonById(selectedId);
                 if (person == null || person.ProfileId != AppContext.CurrentProfileId)
                 {
@@ -135,7 +212,6 @@ namespace Hesabdari1
 
         private void btnDeletePerson_Click(object sender, EventArgs e)
         {
-            // Validate current profile
             if (AppContext.CurrentProfileId <= 0 || AppContext.CurrentProfile == null)
             {
                 MessageBox.Show("پروفایل جاری تنظیم نشده است. لطفاً یک پروفایل انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -144,7 +220,6 @@ namespace Hesabdari1
 
             if (selectedId >= 0)
             {
-                // Validate person belongs to current profile
                 var person = Database.GetPersonById(selectedId);
                 if (person == null || person.ProfileId != AppContext.CurrentProfileId)
                 {
@@ -172,7 +247,6 @@ namespace Hesabdari1
 
         private void button1_Click(object sender, EventArgs e)
         {
-            // Validate current profile
             if (AppContext.CurrentProfileId <= 0 || AppContext.CurrentProfile == null)
             {
                 MessageBox.Show("پروفایل جاری تنظیم نشده است. لطفاً یک پروفایل انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -181,7 +255,6 @@ namespace Hesabdari1
 
             if (selectedId >= 0)
             {
-                // Validate person belongs to current profile
                 var person = Database.GetPersonById(selectedId);
                 if (person == null || person.ProfileId != AppContext.CurrentProfileId)
                 {
@@ -201,7 +274,6 @@ namespace Hesabdari1
 
         private void lstPeople_DoubleClick(object sender, EventArgs e)
         {
-            // Validate current profile
             if (AppContext.CurrentProfileId <= 0 || AppContext.CurrentProfile == null)
             {
                 MessageBox.Show("پروفایل جاری تنظیم نشده است. لطفاً یک پروفایل انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -214,7 +286,6 @@ namespace Hesabdari1
                 if (selectedItem != null)
                 {
                     int personId = ((ListBoxItem)selectedItem).Tag;
-                    // Validate person belongs to current profile
                     var person = Database.GetPersonById(personId);
                     if (person == null || person.ProfileId != AppContext.CurrentProfileId)
                     {
@@ -231,7 +302,6 @@ namespace Hesabdari1
 
         private void btnDelAll_Click(object sender, EventArgs e)
         {
-            // Validate current profile
             if (AppContext.CurrentProfileId <= 0 || AppContext.CurrentProfile == null)
             {
                 MessageBox.Show("پروفایل جاری تنظیم نشده است. لطفاً یک پروفایل انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -262,7 +332,6 @@ namespace Hesabdari1
 
         private void btnReport_Click(object sender, EventArgs e)
         {
-            // Validate current profile
             if (AppContext.CurrentProfileId <= 0 || AppContext.CurrentProfile == null)
             {
                 MessageBox.Show("پروفایل جاری تنظیم نشده است. لطفاً یک پروفایل انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -271,7 +340,6 @@ namespace Hesabdari1
 
             try
             {
-
                 GlobalReport globalReport = new GlobalReport();
                 globalReport.FormClosed += (s, e) => LoadPersons();
                 globalReport.ShowDialog();
@@ -304,7 +372,6 @@ namespace Hesabdari1
                 return;
             }
 
-            // Check for duplicate profile name
             var profiles = Database.GetAllProfiles();
             if (profiles.Any(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
             {
@@ -314,7 +381,7 @@ namespace Hesabdari1
 
             try
             {
-                cmbProfile.Enabled = false; // Prevent changes during operation
+                cmbProfile.Enabled = false;
                 int newProfileId = Database.CreateProfile(name, "Personal");
                 profiles = Database.GetAllProfiles();
                 cmbProfile.Items.Clear();
@@ -323,7 +390,6 @@ namespace Hesabdari1
                     cmbProfile.Items.Add(profile);
                 }
 
-                // Select the new profile
                 foreach (Profile profile in cmbProfile.Items)
                 {
                     if (profile.Id == newProfileId)
@@ -331,7 +397,7 @@ namespace Hesabdari1
                         cmbProfile.SelectedItem = profile;
                         AppContext.ChangeProfileId(newProfileId);
                         LoadPersons();
-                        // Save the new profile ID to settings
+                        PopulateBankAccountsComboBox();
                         Settings.Default.LastProfileId = newProfileId;
                         Settings.Default.Save();
                         break;
@@ -361,7 +427,6 @@ namespace Hesabdari1
             var selectedProfile = (Profile)cmbProfile.SelectedItem;
             int id = selectedProfile.Id;
 
-            // Prevent deleting the default profile or last profile
             var profiles = Database.GetAllProfiles();
             if (id == 1)
             {
@@ -385,7 +450,7 @@ namespace Hesabdari1
 
             try
             {
-                cmbProfile.Enabled = false; // Prevent changes during operation
+                cmbProfile.Enabled = false;
                 bool deleted = Database.DeleteProfile(id);
                 if (deleted)
                 {
@@ -396,7 +461,6 @@ namespace Hesabdari1
                         cmbProfile.Items.Add(profile);
                     }
 
-                    // Select the default profile
                     foreach (Profile profile in cmbProfile.Items)
                     {
                         if (profile.Id == 1)
@@ -404,7 +468,7 @@ namespace Hesabdari1
                             cmbProfile.SelectedItem = profile;
                             AppContext.ChangeProfileId(1);
                             LoadPersons();
-                            // Save the default profile ID to settings
+                            PopulateBankAccountsComboBox();
                             Settings.Default.LastProfileId = 1;
                             Settings.Default.Save();
                             break;
@@ -437,10 +501,10 @@ namespace Hesabdari1
                 {
                     try
                     {
-                        cmbProfile.Enabled = false; // Prevent race conditions
+                        cmbProfile.Enabled = false;
                         AppContext.ChangeProfileId(selectedProfile.Id);
                         LoadPersons();
-                        // Save the new profile ID to settings
+                        PopulateBankAccountsComboBox();
                         Settings.Default.LastProfileId = selectedProfile.Id;
                         Settings.Default.Save();
                     }
@@ -456,6 +520,47 @@ namespace Hesabdari1
             }
         }
 
+        private void cmbBankAccount_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (cmbBankAccount.SelectedItem != null)
+            {
+                var selectedBank = (BankAccount)cmbBankAccount.SelectedItem;
+                BankId = selectedBank.Id;
+                UpdateBalanceDisplay();
+            }
+            else
+            {
+                BankId = -1;
+                lblBalance.Text = "0.00";
+                lblBalance.ForeColor = Color.Black;
+            }
+        }
+
+        private void lblBalance_Click(object sender, EventArgs e)
+        {
+            if (cmbBankAccount.SelectedItem != null)
+            {
+                var selectedBank = (BankAccount)cmbBankAccount.SelectedItem;
+                var bankManageForm = new BankManage(selectedBank.Id);
+                bankManageForm.FormClosed += (s, args) => PopulateBankAccountsComboBox();
+                bankManageForm.ShowDialog();
+            }
+            else
+            {
+                var result = MessageBox.Show(
+                    "هیچ حساب بانکی انتخاب نشده است. آیا می‌خواهید یک حساب جدید ایجاد کنید؟",
+                    "ایجاد حساب بانکی",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question);
+                if (result == DialogResult.Yes)
+                {
+                    var bankManageForm = new BankManage(0);
+                    bankManageForm.FormClosed += (s, args) => PopulateBankAccountsComboBox();
+                    bankManageForm.ShowDialog();
+                }
+            }
+        }
+
         public void LoadPersons()
         {
             lstPeople.Items.Clear();
@@ -467,18 +572,6 @@ namespace Hesabdari1
                 if (person != null)
                 {
                     lstPeople.Items.Add(new ListBoxItem { Name = person.Name, Tag = person.Id });
-                }
-            }
-        }
-
-        private void lstPeople_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            if (lstPeople.SelectedItems.Count > 0)
-            {
-                var selecteditem = lstPeople.SelectedItems[0];
-                if (selecteditem != null)
-                {
-                    selectedId = ((ListBoxItem)selecteditem).Tag;
                 }
             }
         }
@@ -514,15 +607,12 @@ namespace Hesabdari1
                 {
                     try
                     {
-                        string dbPath = "data.db"; // Application's database path
+                        string dbPath = "data.db";
                         string backupPath = openFileDialog.FileName;
 
-
-                        // Get absolute paths for comparison
                         string currentDbFullPath = Path.GetFullPath(dbPath);
                         string selectedBackupFullPath = Path.GetFullPath(backupPath);
 
-                        // Prevent using application's active DB as backup
                         if (string.Equals(currentDbFullPath, selectedBackupFullPath, StringComparison.OrdinalIgnoreCase))
                         {
                             MessageBox.Show(
@@ -533,42 +623,21 @@ namespace Hesabdari1
                             return;
                         }
 
-                        // Validate backup file by attempting to open it
                         using (var testConn = new SqliteConnection($"Data Source={backupPath}"))
                         {
-                            testConn.Open(); // Throws if file is not a valid SQLite database
+                            testConn.Open();
                         }
 
-                        // Close any open connections to data.db (assumes Database class manages connections)
-                        // Note: If Database.GetConnection() caches connections, ensure they're disposed
-                        try
+                        File.Copy(backupPath, dbPath, true);
+
+                        using (var conn = Database.GetConnection())
                         {
-                            // Copy backup file to data.db
-                            File.Copy(backupPath, dbPath, true);
-                        }
-                        catch (IOException ex)
-                        {
-                            MessageBox.Show($"خطا در کپی فایل پایگاه داده: {ex.Message}", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                            return;
+                            conn.Open();
                         }
 
-                        // Verify restored database
-                        try
-                        {
-                            using (var conn = Database.GetConnection())
-                            {
-                                conn.Open(); // Ensure data.db is accessible
-                            }
-                        }
-                        catch (SqliteException ex)
-                        {
-                            MessageBox.Show($"فایل بازگردانی شده نامعتبر است: {ex.Message}", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                            return;
-                        }
-
-                        // Reload last profile and persons
                         AppContext.ChangeProfileId(1);
                         LoadPersons();
+                        PopulateBankAccountsComboBox();
 
                         MessageBox.Show(
                             "نسخه پشتیبان با موفقیت بازگردانی شد. برنامه برای اعمال تغییرات مجدداً راه‌اندازی می‌شود.",
@@ -578,12 +647,10 @@ namespace Hesabdari1
 
                         try
                         {
-                            // Attempt to restart the application
                             Application.Restart();
                         }
                         catch (Exception ex)
                         {
-                            // Fallback to exit if restart fails
                             MessageBox.Show(
                                 $"خطا در راه‌اندازی مجدد برنامه: {ex.Message}. لطفاً برنامه را به‌صورت دستی باز کنید.",
                                 "خطا",
@@ -617,7 +684,7 @@ namespace Hesabdari1
             {
                 try
                 {
-                    string dbPath = "data.db"; // Replace with actual path
+                    string dbPath = "data.db";
                     File.Copy(dbPath, saveFileDialog.FileName, true);
                     MessageBox.Show("نسخه پشتیبان با موفقیت ایجاد شد.", "موفقیت", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
@@ -635,7 +702,21 @@ namespace Hesabdari1
 
         private void btnBankManage_Click(object sender, EventArgs e)
         {
+            var bankManageForm = new BankManage(BankId);
+            bankManageForm.FormClosed += (s, args) => PopulateBankAccountsComboBox();
+            bankManageForm.ShowDialog();
+        }
 
+        private void lstPeople_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (lstPeople.SelectedItems.Count > 0)
+            {
+                var selecteditem = lstPeople.SelectedItems[0];
+                if (selecteditem != null)
+                {
+                    selectedId = ((ListBoxItem)selecteditem).Tag;
+                }
+            }
         }
     }
 

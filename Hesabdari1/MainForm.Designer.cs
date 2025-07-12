@@ -33,11 +33,11 @@
             btnRestore = new Button();
             label3 = new Label();
             label4 = new Label();
-            comboBox1 = new ComboBox();
+            cmbBankAccount = new ComboBox();
             label5 = new Label();
             label6 = new Label();
             btnExit = new Button();
-            label7 = new Label();
+            lblBalance = new Label();
             btnBankManage = new Button();
             SuspendLayout();
             // 
@@ -240,16 +240,17 @@
             label4.Text = "مدیریت حساب";
             label4.TextAlign = ContentAlignment.MiddleRight;
             // 
-            // comboBox1
+            // cmbBankAccount
             // 
-            comboBox1.DropDownStyle = ComboBoxStyle.DropDownList;
-            comboBox1.Font = new Font("B Nazanin", 18F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            comboBox1.FormattingEnabled = true;
-            comboBox1.Location = new Point(581, 162);
-            comboBox1.Name = "comboBox1";
-            comboBox1.RightToLeft = RightToLeft.Yes;
-            comboBox1.Size = new Size(257, 46);
-            comboBox1.TabIndex = 58;
+            cmbBankAccount.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbBankAccount.Font = new Font("B Nazanin", 18F, FontStyle.Bold, GraphicsUnit.Point, 178);
+            cmbBankAccount.FormattingEnabled = true;
+            cmbBankAccount.Location = new Point(581, 162);
+            cmbBankAccount.Name = "cmbBankAccount";
+            cmbBankAccount.RightToLeft = RightToLeft.Yes;
+            cmbBankAccount.Size = new Size(257, 46);
+            cmbBankAccount.TabIndex = 58;
+            cmbBankAccount.SelectedIndexChanged += cmbBankAccount_SelectedIndexChanged;
             // 
             // label5
             // 
@@ -286,17 +287,18 @@
             btnExit.UseVisualStyleBackColor = true;
             btnExit.Click += button1_Click_1;
             // 
-            // label7
+            // lblBalance
             // 
-            label7.BackColor = SystemColors.Control;
-            label7.Font = new Font("B Nazanin", 14.25F, FontStyle.Regular, GraphicsUnit.Point, 178);
-            label7.Location = new Point(766, 240);
-            label7.Name = "label7";
-            label7.RightToLeft = RightToLeft.No;
-            label7.Size = new Size(72, 38);
-            label7.TabIndex = 62;
-            label7.Text = "صفر تومان ";
-            label7.TextAlign = ContentAlignment.MiddleRight;
+            lblBalance.BackColor = SystemColors.Control;
+            lblBalance.Font = new Font("B Nazanin", 20.25F, FontStyle.Bold | FontStyle.Underline, GraphicsUnit.Point, 178);
+            lblBalance.Location = new Point(581, 240);
+            lblBalance.Name = "lblBalance";
+            lblBalance.RightToLeft = RightToLeft.No;
+            lblBalance.Size = new Size(257, 38);
+            lblBalance.TabIndex = 62;
+            lblBalance.Text = "صفر تومان ";
+            lblBalance.TextAlign = ContentAlignment.MiddleRight;
+            lblBalance.Click += lblBalance_Click;
             // 
             // btnBankManage
             // 
@@ -315,11 +317,11 @@
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(932, 397);
             Controls.Add(btnBankManage);
-            Controls.Add(label7);
+            Controls.Add(lblBalance);
             Controls.Add(btnExit);
             Controls.Add(label6);
             Controls.Add(label5);
-            Controls.Add(comboBox1);
+            Controls.Add(cmbBankAccount);
             Controls.Add(label4);
             Controls.Add(label3);
             Controls.Add(btnRestore);
@@ -390,11 +392,11 @@
         private Button btnRestore;
         private Label label3;
         private Label label4;
-        private ComboBox comboBox1;
+        private ComboBox cmbBankAccount;
         private Label label5;
         private Label label6;
         private Button btnExit;
-        private Label label7;
+        private Label lblBalance;
         private Button btnBankManage;
     }
 }

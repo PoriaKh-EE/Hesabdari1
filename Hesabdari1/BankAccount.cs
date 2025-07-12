@@ -15,5 +15,12 @@ namespace Hesabdari1.Models
         public decimal Balance { get; set; } = 0;
 
         public string Currency { get; set; } = "";
+
+        public override string ToString()
+        {
+            return Name;
+        }
     }
+
+
 }

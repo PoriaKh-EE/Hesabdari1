@@ -713,6 +713,46 @@ namespace Hesabdari1
             }
         }
 
+        public static List<BankAccount> GetBankAccounts()
+        {
+            List<BankAccount> accounts = new List<BankAccount>();
+
+            using (var conn = GetConnection())
+            {
+                conn.Open();
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.CommandText = @"
+                SELECT Id, Name, Balance, Currency 
+                FROM BankAccount";
+
+                    try
+                    {
+                        using (var reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                accounts.Add(new BankAccount
+                                {
+                                    Id = reader.GetInt32(0),
+                                    Name = reader.GetString(1),
+                                    Balance = reader.IsDBNull(2) ? 0 : reader.GetDecimal(2),
+                                    Currency = reader.GetString(3)
+                                });
+                            }
+                            return accounts;
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show($"GetAllBankAccounts Error: {ex.Message}");
+                        Console.WriteLine($"Error in GetAllBankAccounts: {ex}");
+                        return accounts; // Return empty list or partial results on error
+                    }
+                }
+            }
+        }
+
         private static bool ExecuteInsert<T>(string tablename, T obj)
         {
             var props = typeof(T).GetProperties();

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Globalization;
+using System.Resources;
 using System.Windows.Forms;
 using Hesabdari1.Models;
 using Hesabdari1.Properties; // For Settings.settings access
@@ -39,6 +40,7 @@ namespace Hesabdari1
 
             this.AcceptButton = btnSave;
             this.CancelButton = btnCancel;
+            reload_bankaccs();
 
             PersianCalendar cal = new PersianCalendar();
             DateTime today = DateTime.Now;
@@ -96,6 +98,16 @@ namespace Hesabdari1
                     txtMonth.Text = dateParts[1];
                     txtDay.Text = dateParts[2];
                     checkDone.Checked = tx.Done;
+
+                    if (tx.Done)
+                    {
+                        var txset = Database.GetTransactionSettlementByTxId(tx.Id);
+                        dateParts = txset.Date.Split('/');
+                        txtYearSet.Text = dateParts[0];
+                        txtMonthSet.Text = dateParts[1];
+                        txtDaySet.Text = dateParts[2];
+                        cmbBank.SelectedValue = txset.BankTransactionId;
+                    }
                 }
                 else
                 {
@@ -104,6 +116,15 @@ namespace Hesabdari1
                     return;
                 }
             }
+        }
+        private void reload_bankaccs()
+        {
+            cmbBank.Items.Clear();
+            List<BankAccount> banks = Database.GetBankAccounts();
+            cmbBank.DisplayMember = "Name";
+            cmbBank.ValueMember = "Id";
+            cmbBank.Items.AddRange(banks.ToArray());
+
         }
 
         private void btnSave_Click(object sender, EventArgs e)
@@ -176,6 +197,35 @@ namespace Hesabdari1
                 ? Database.EditTransactionById(TransactionId, tx)
                 : Database.AddTransaction(tx);
 
+            if (checkDone.Checked)
+            {
+                if (TransactionId < 0)
+                {
+                    var txs = Database.GetTransactionsByPersonId(PersonId);
+                    TransactionId = txs[txs.Length - 1].Id;
+                }
+
+                year = Convert.ToInt32(txtYearSet.Text);
+                month = Convert.ToInt32(txtMonthSet.Text);
+                day = Convert.ToInt32(txtDaySet.Text);
+
+                if (!IsValidPersianDate(year, month, day))
+                {
+                    txtYearSet.BackColor = Color.MistyRose;
+                    txtMonthSet.BackColor = Color.MistyRose;
+                    txtDaySet.BackColor = Color.MistyRose;
+                    MessageBox.Show("تاریخ درست نمی‌باشد.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+
+                var txset = new TransactionSettlement { 
+                    TxId = TransactionId,
+                    BankTransactionId = ((BankAccount)cmbBank.SelectedItem).Id,
+                    Date = $"{year}/{month:D2}/{day:D2}"
+                };
+                success &= Database.AddTransactionSettlement(txset);
+            }
             if (!success)
             {
                 MessageBox.Show("خطا در ثبت اطلاعات.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
