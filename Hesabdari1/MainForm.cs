@@ -632,6 +632,11 @@ namespace Hesabdari1
         {
             Close();
         }
+
+        private void btnBankManage_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 
     public static class AppContext

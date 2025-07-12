@@ -11,7 +11,7 @@ namespace Hesabdari1.Models
     {
 
         public int Id { get; set; } = -1;
-        public string Name { get; set; } = -1;
+        public string Name { get; set; } = "";
         public decimal Balance { get; set; } = 0;
 
         public string Currency { get; set; } = "";
