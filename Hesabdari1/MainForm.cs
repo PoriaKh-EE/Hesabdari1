@@ -197,6 +197,7 @@ namespace Hesabdari1
                 }
 
                 var accForm = new AccountForm(selectedId);
+                accForm.FormClosed += (s, args) => PopulateBankAccountsComboBox();
                 accForm.ShowDialog();
             }
             else

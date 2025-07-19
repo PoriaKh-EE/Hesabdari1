@@ -197,29 +197,30 @@ namespace Hesabdari1
         private void listTransactions_MouseClick(object sender, MouseEventArgs e)
         {
             // Validate person belongs to current profile
-            if (AppContext.CurrentProfileId <= 0 || AppContext.CurrentProfile == null)
-            {
-                MessageBox.Show("پروفایل جاری تنظیم نشده است. لطفاً یک پروفایل انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
+            
+            //if (AppContext.CurrentProfileId <= 0 || AppContext.CurrentProfile == null)
+            //{
+            //    MessageBox.Show("پروفایل جاری تنظیم نشده است. لطفاً یک پروفایل انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            //    return;
+            //}
 
-            if (Person == null || Person.ProfileId != AppContext.CurrentProfileId)
-            {
-                MessageBox.Show("شخص انتخاب‌شده در پروفایل جاری وجود ندارد یا نامعتبر است.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
+            //if (Person == null || Person.ProfileId != AppContext.CurrentProfileId)
+            //{
+            //    MessageBox.Show("شخص انتخاب‌شده در پروفایل جاری وجود ندارد یا نامعتبر است.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            //    return;
+            //}
 
-            if (e.Button == MouseButtons.Right && listTransactions.SelectedItems.Count == 1)
-            {
-                if (MessageBox.Show("آیا از تغییر وضعیت تسویه مطمئن هستید؟", "تأیید", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-                {
-                    Models.Transaction tx = Database.GetTransactionById((int)listTransactions.SelectedItems[0].Tag);
-                    Models.Transaction newtx = tx;
-                    newtx.Done = !tx.Done;
-                    Database.EditTransactionById(tx.Id, newtx);
-                    reloadTransactions();
-                }
-            }
+            //if (e.Button == MouseButtons.Right && listTransactions.SelectedItems.Count == 1)
+            //{
+            //    if (MessageBox.Show("آیا از تغییر وضعیت تسویه مطمئن هستید؟", "تأیید", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            //    {
+            //        Models.Transaction tx = Database.GetTransactionById((int)listTransactions.SelectedItems[0].Tag);
+            //        Models.Transaction newtx = tx;
+            //        newtx.Done = !tx.Done;
+            //        Database.EditTransactionById(tx.Id, newtx);
+            //        reloadTransactions();
+            //    }
+            //}
         }
 
         private void ListTransactions_DoubleClick(object sender, EventArgs e)

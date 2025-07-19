@@ -12,5 +12,6 @@ namespace Hesabdari1.Models
         public int TxId { get; set; } = -1;
         public string Date { get; set; } = "";
         public int BankTransactionId { get; set; } = -1;
+        public int BankId { get; set; } = -1;
     }
 }

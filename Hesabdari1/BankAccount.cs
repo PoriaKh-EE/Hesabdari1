@@ -18,7 +18,7 @@ namespace Hesabdari1.Models
 
         public override string ToString()
         {
-            return Name;
+            return Currency == "تومان" ? $"{Balance:N0} {Currency} - {Name}" : $"{Balance:N2} {Currency} - {Name}";
         }
     }
 

@@ -164,7 +164,7 @@ namespace Hesabdari1
 
             bool success = TransactionId >= 0
                 ? Database.EditBankTransactionById(TransactionId, tx)
-                : Database.AddBankTransaction(tx);
+                : Database.AddBankTransaction(tx) >= 0;
 
             if (!success)
             {
