@@ -38,7 +38,7 @@
             label6 = new Label();
             button1 = new Button();
             label7 = new Label();
-            button2 = new Button();
+            btnManageBank = new Button();
             SuspendLayout();
             // 
             // btnAddPerson
@@ -298,22 +298,23 @@
             label7.Text = "صفر تومان ";
             label7.TextAlign = ContentAlignment.MiddleRight;
             // 
-            // button2
+            // btnManageBank
             // 
-            button2.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
-            button2.Location = new Point(770, 305);
-            button2.Name = "button2";
-            button2.Size = new Size(150, 40);
-            button2.TabIndex = 63;
-            button2.Text = "مدیریت حساب ها";
-            button2.UseVisualStyleBackColor = true;
+            btnManageBank.Font = new Font("B Nazanin", 14F, FontStyle.Bold);
+            btnManageBank.Location = new Point(770, 305);
+            btnManageBank.Name = "btnManageBank";
+            btnManageBank.Size = new Size(150, 40);
+            btnManageBank.TabIndex = 63;
+            btnManageBank.Text = "مدیریت حساب ها";
+            btnManageBank.UseVisualStyleBackColor = true;
+            btnManageBank.Click += button2_Click;
             // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(13F, 27F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(932, 397);
-            Controls.Add(button2);
+            Controls.Add(btnManageBank);
             Controls.Add(label7);
             Controls.Add(button1);
             Controls.Add(label6);
@@ -394,6 +395,6 @@
         private Label label6;
         private Button button1;
         private Label label7;
-        private Button button2;
+        private Button btnManageBank;
     }
 }
