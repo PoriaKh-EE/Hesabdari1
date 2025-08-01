@@ -90,9 +90,9 @@ namespace Hesabdari1
                     Id INTEGER PRIMARY KEY AUTOINCREMENT,
                     TxId INTEGER NOT NULL UNIQUE,  -- Added UNIQUE to enforce 1:1 relationship
                     BankTransactionId INTEGER,
+                    BankId INTEGER,
                     Date TEXT NOT NULL,
-                    FOREIGN KEY(TxId) REFERENCES Transactions(Id) ON DELETE CASCADE,
-                    FOREIGN KEY(BankTransactionId) REFERENCES BankTransaction(Id) ON DELETE SET NULL
+                    FOREIGN KEY(TxId) REFERENCES Transactions(Id) ON DELETE CASCADE
                 );
 
             ";
@@ -422,33 +422,46 @@ namespace Hesabdari1
         #endregion
 
         #region Transaction Methods (Remain Unchanged)
-        public static bool AddTransaction(Transaction transaction)
+        public static int AddTransaction(Transaction transaction)
         {
             using (var conn = GetConnection())
             {
                 conn.Open();
                 using var cmd = conn.CreateCommand();
-                cmd.CommandText = "INSERT INTO Transactions (PersonId, Date, Type, Amount, Currency, Description, Done) VALUES (@PersonId, @Date, @Type, @Amount, @Currency, @Description, @Done)";
+                cmd.CommandText = @"
+            INSERT INTO Transactions (PersonId, Date, Type, Amount, Currency, Description, Done)
+            VALUES (@PersonId, @Date, @Type, @Amount, @Currency, @Description, @Done);
+            SELECT last_insert_rowid();";  // SQLite way to get last auto-incremented ID
+
                 cmd.Parameters.AddWithValue("@PersonId", transaction.PersonId);
                 cmd.Parameters.AddWithValue("@Date", transaction.Date);
                 cmd.Parameters.AddWithValue("@Type", transaction.Type);
                 cmd.Parameters.AddWithValue("@Amount", transaction.Amount);
                 cmd.Parameters.AddWithValue("@Currency", transaction.Currency);
-                cmd.Parameters.AddWithValue("@Description", transaction.Description);
+                cmd.Parameters.AddWithValue("@Description", transaction.Description ?? string.Empty);
                 cmd.Parameters.AddWithValue("@Done", transaction.Done ? 1 : 0);
 
                 try
                 {
-                    int rows = cmd.ExecuteNonQuery();
-                    return rows > 0;
+                    object result = cmd.ExecuteScalar();
+                    if (result != null && int.TryParse(result.ToString(), out int insertedId))
+                    {
+                        return insertedId;
+                    }
+                    else
+                    {
+                        MessageBox.Show("شناسه تراکنش ثبت‌شده به‌درستی دریافت نشد.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return -1;
+                    }
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"AddTransaction Error: {ex.Message}");
-                    return false;
+                    MessageBox.Show($"خطا در افزودن تراکنش: {ex.Message}", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return -1;
                 }
             }
         }
+
 
         public static Transaction[] GetTransactions()
         {
@@ -713,6 +726,46 @@ namespace Hesabdari1
             }
         }
 
+        public static List<BankAccount> GetBankAccounts()
+        {
+            List<BankAccount> accounts = new List<BankAccount>();
+
+            using (var conn = GetConnection())
+            {
+                conn.Open();
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.CommandText = @"
+                SELECT Id, Name, Balance, Currency 
+                FROM BankAccount";
+
+                    try
+                    {
+                        using (var reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                accounts.Add(new BankAccount
+                                {
+                                    Id = reader.GetInt32(0),
+                                    Name = reader.GetString(1),
+                                    Balance = reader.IsDBNull(2) ? 0 : reader.GetDecimal(2),
+                                    Currency = reader.GetString(3)
+                                });
+                            }
+                            return accounts;
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show($"GetAllBankAccounts Error: {ex.Message}");
+                        Console.WriteLine($"Error in GetAllBankAccounts: {ex}");
+                        return accounts; // Return empty list or partial results on error
+                    }
+                }
+            }
+        }
+
         private static bool ExecuteInsert<T>(string tablename, T obj)
         {
             var props = typeof(T).GetProperties();
@@ -800,17 +853,58 @@ namespace Hesabdari1
 
 
         #region TransactionSettlements Methods
-        public static bool AddTransactionSettlement(TransactionSettlement transactionS)
+        public static bool AddTransactionSettlement(TransactionSettlement transactionS, Transaction tx)
         {
+            if (transactionS == null || tx == null)
+                return false;
+
             using (var conn = GetConnection())
             {
                 conn.Open();
+
                 using var cmd = conn.CreateCommand();
+
+                int bankTransactionId = -1;
+
+                if (transactionS.BankId > 0)
+                {
+                    var result = MessageBox.Show(
+                    "آیا می‌خواهید این تراکنش را در تراکنش‌های بانکی ذخیره کنید؟",
+                    "تأیید",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question
+);
+                    var storeInBank = (result == DialogResult.Yes);
+                    if (storeInBank)
+                    {
+                        var bankTx = new BankTransaction
+                        {
+                            Amount = tx.Amount,
+                            Date = transactionS.Date,
+                            BankId = transactionS.BankId,
+                            Description = tx.Description,
+                            Type = (tx.Type == "بدهی" ? "withdrawal" : "deposit")
+                        };
+
+                        bankTransactionId = AddBankTransaction(bankTx);
+                        if (bankTransactionId <= 0)
+                        {
+                            MessageBox.Show("خطا در ثبت تراکنش بانکی مربوط به تسویه.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                            return false;
+                        }
+                    }
+                    
+
+
+                }
+
                 cmd.CommandText = @"
-                    INSERT INTO TransactionSettlement (TxId, BankTransactionId, Date) 
-                    VALUES (@TxId, @BankTransactionId, @Date)";
+            INSERT INTO TransactionSettlement (TxId, BankTransactionId, BankId, Date) 
+            VALUES (@TxId, @BankTransactionId, @BankId, @Date)";
+
                 cmd.Parameters.AddWithValue("@TxId", transactionS.TxId);
-                cmd.Parameters.AddWithValue("@BankTransactionId", transactionS.BankTransactionId);
+                cmd.Parameters.AddWithValue("@BankTransactionId", bankTransactionId > 0 ? bankTransactionId : (object)DBNull.Value);
+                cmd.Parameters.AddWithValue("@BankId", transactionS.BankId > 0 ? transactionS.BankId : (object)DBNull.Value);
                 cmd.Parameters.AddWithValue("@Date", transactionS.Date);
 
                 try
@@ -820,11 +914,52 @@ namespace Hesabdari1
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"AddTransactionSettlement Error: {ex.Message}");
+                    MessageBox.Show($"خطا در ثبت اطلاعات تسویه: {ex.Message}", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return false;
                 }
             }
         }
+
+        public static bool EditTransactionSettlementById(int tsId, TransactionSettlement newTs)
+        {
+            if (newTs == null)
+                throw new ArgumentNullException(nameof(newTs));
+
+            using (var conn = GetConnection())
+            {
+                conn.Open();
+                using var transaction = conn.BeginTransaction();
+
+                try
+                {
+                    var updateCmd = conn.CreateCommand();
+                    updateCmd.CommandText = @"
+                        UPDATE TransactionSettlement 
+                        SET BankId = @BankId,
+                            BankTransactionId = @BankTransactionId,
+                            Date = @Date
+                        WHERE Id = @Id";
+
+                    updateCmd.Parameters.AddWithValue("@Id", tsId);
+                    updateCmd.Parameters.AddWithValue("@BankId", newTs.BankId > 0 ? newTs.BankId : (object)DBNull.Value);
+                    updateCmd.Parameters.AddWithValue("@BankTransactionId", newTs.BankTransactionId);
+                    updateCmd.Parameters.AddWithValue("@Date", newTs.Date);
+                    updateCmd.Transaction = transaction;
+
+                    int rows = updateCmd.ExecuteNonQuery();
+
+                    transaction.Commit();
+                    return rows > 0;
+                }
+                catch (Exception ex)
+                {
+                    transaction.Rollback();
+                    MessageBox.Show($"خطا در ویرایش اطلاعات تسویه: {ex.Message}", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return false;
+                }
+            }
+        }
+
 
         public static TransactionSettlement GetTransactionSettlementByTxId(int txId)
         {
@@ -833,9 +968,9 @@ namespace Hesabdari1
                 conn.Open();
                 var cmd = conn.CreateCommand();
                 cmd.CommandText = @"
-                    SELECT Id, TxId, BankTransactionId, Date 
-                    FROM TransactionSettlement 
-                    WHERE TxId = @TxId";
+            SELECT Id, TxId, BankTransactionId, BankId, Date 
+            FROM TransactionSettlement 
+            WHERE TxId = @TxId";
                 cmd.Parameters.AddWithValue("@TxId", txId);
 
                 using (var reader = cmd.ExecuteReader())
@@ -846,15 +981,16 @@ namespace Hesabdari1
                         {
                             Id = reader.GetInt32(0),
                             TxId = reader.GetInt32(1),
-                            BankTransactionId = reader.IsDBNull(2) ? 0 : reader.GetInt32(2),
-                            Date = reader.GetString(3)
+                            BankTransactionId = reader.IsDBNull(2) ? -1 : reader.GetInt32(2),
+                            BankId = reader.IsDBNull(3) ? -1 : reader.GetInt32(3),
+                            Date = reader.GetString(4)
                         };
                     }
                     return null;
                 }
             }
         }
-
+         
         public static TransactionSettlement GetTransactionSettlementById(int tsId)
         {
             using (var conn = GetConnection())
@@ -863,9 +999,9 @@ namespace Hesabdari1
                 using (var cmd = conn.CreateCommand())
                 {
                     cmd.CommandText = @"
-                    SELECT Id, TxId, BankTransactionId, Date 
-                    FROM TransactionSettlement 
-                    WHERE Id = @TsId";
+                SELECT Id, TxId, BankTransactionId, BankId, Date 
+                FROM TransactionSettlement 
+                WHERE Id = @TsId";
                     cmd.Parameters.AddWithValue("@TsId", tsId);
 
                     using (var reader = cmd.ExecuteReader())
@@ -876,48 +1012,13 @@ namespace Hesabdari1
                             {
                                 Id = reader.GetInt32(0),
                                 TxId = reader.GetInt32(1),
-                                BankTransactionId = reader.IsDBNull(2) ? 0 : reader.GetInt32(2),
-                                Date = reader.GetString(3)
+                                BankTransactionId = reader.IsDBNull(2) ? -1 : reader.GetInt32(2),
+                                BankId = reader.IsDBNull(3) ? -1 : reader.GetInt32(3),
+                                Date = reader.GetString(4)
                             };
                         }
                         return null;
                     }
-                }
-            }
-        }
-
-        public static bool EditTransactionSettlementById(int tsId, TransactionSettlement newTs)
-        {
-            if (newTs == null)
-            {
-                throw new ArgumentNullException(nameof(newTs));
-            }
-
-            using (var conn = GetConnection())
-            {
-                try
-                {
-                    conn.Open();
-                    using (var cmd = conn.CreateCommand())
-                    {
-                        cmd.CommandText = @"
-                            UPDATE TransactionSettlement 
-                            SET TxId = @TxId, 
-                                BankTransactionId = @BankTransactionId, 
-                                Date = @Date
-                            WHERE Id = @Id";
-                        cmd.Parameters.AddWithValue("@Id", tsId);
-                        cmd.Parameters.AddWithValue("@TxId", newTs.TxId);
-                        cmd.Parameters.AddWithValue("@BankTransactionId", newTs.BankTransactionId);
-                        cmd.Parameters.AddWithValue("@Date", newTs.Date);
-
-                        int rowsAffected = cmd.ExecuteNonQuery();
-                        return rowsAffected > 0;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    throw;
                 }
             }
         }
@@ -969,7 +1070,7 @@ namespace Hesabdari1
         #endregion
 
         #region BankTransaction Methods
-        public static bool AddBankTransaction(BankTransaction bankTransaction)
+        public static int AddBankTransaction(BankTransaction bankTransaction)
         {
             using (var conn = GetConnection())
             {
@@ -978,24 +1079,32 @@ namespace Hesabdari1
                 {
                     try
                     {
-                        // Get current balance for the bank account
+                        // Step 1: Get current balance
                         var balanceCmd = conn.CreateCommand();
                         balanceCmd.CommandText = "SELECT Balance FROM BankAccount WHERE Id = @BankId";
                         balanceCmd.Parameters.AddWithValue("@BankId", bankTransaction.BankId);
                         balanceCmd.Transaction = transaction;
-                        var currentBalance = Convert.ToDecimal(balanceCmd.ExecuteScalar());
 
-                        // Calculate new balance
+                        var balanceObj = balanceCmd.ExecuteScalar();
+                        if (balanceObj == null || balanceObj == DBNull.Value)
+                            throw new Exception("حساب بانکی پیدا نشد.");
+
+                        var currentBalance = Convert.ToDecimal(balanceObj);
+
+                        // Step 2: Calculate balances
                         bankTransaction.BalanceBefore = currentBalance;
                         bankTransaction.BalanceAfter = bankTransaction.Type == "deposit"
                             ? currentBalance + bankTransaction.Amount
                             : currentBalance - bankTransaction.Amount;
 
-                        // Insert bank transaction
+                        // Step 3: Insert bank transaction
                         var cmd = conn.CreateCommand();
                         cmd.CommandText = @"
-                            INSERT INTO BankTransaction (BankId, Amount, BalanceBefore, BalanceAfter, Type, TransactionDate, Description)
-                            VALUES (@BankId, @Amount, @BalanceBefore, @BalanceAfter, @Type, @TransactionDate, @Description)";
+                    INSERT INTO BankTransaction 
+                        (BankId, Amount, BalanceBefore, BalanceAfter, Type, TransactionDate, Description)
+                    VALUES 
+                        (@BankId, @Amount, @BalanceBefore, @BalanceAfter, @Type, @TransactionDate, @Description);
+                    SELECT last_insert_rowid();";
                         cmd.Parameters.AddWithValue("@BankId", bankTransaction.BankId);
                         cmd.Parameters.AddWithValue("@Amount", bankTransaction.Amount);
                         cmd.Parameters.AddWithValue("@BalanceBefore", bankTransaction.BalanceBefore);
@@ -1005,9 +1114,13 @@ namespace Hesabdari1
                         cmd.Parameters.AddWithValue("@Description", string.IsNullOrEmpty(bankTransaction.Description) ? DBNull.Value : bankTransaction.Description);
                         cmd.Transaction = transaction;
 
-                        int rows = cmd.ExecuteNonQuery();
+                        object insertedId = cmd.ExecuteScalar();
+                        if (insertedId == null || insertedId == DBNull.Value)
+                            throw new Exception("تراکنش بانکی ذخیره نشد.");
 
-                        // Update bank account balance
+                        int bankTransactionId = Convert.ToInt32(insertedId);
+
+                        // Step 4: Update bank account balance
                         var updateCmd = conn.CreateCommand();
                         updateCmd.CommandText = "UPDATE BankAccount SET Balance = @Balance WHERE Id = @BankId";
                         updateCmd.Parameters.AddWithValue("@Balance", bankTransaction.BalanceAfter);
@@ -1016,13 +1129,13 @@ namespace Hesabdari1
                         updateCmd.ExecuteNonQuery();
 
                         transaction.Commit();
-                        return rows > 0;
+                        return bankTransactionId;
                     }
                     catch (Exception ex)
                     {
                         transaction.Rollback();
-                        MessageBox.Show($"AddBankTransaction Error: {ex.Message}");
-                        return false;
+                        MessageBox.Show($"خطا در ثبت تراکنش بانکی: {ex.Message}", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return -1;
                     }
                 }
             }

@@ -220,6 +220,7 @@
             checkDone.TabIndex = 7;
             checkDone.Text = "تسویه شده";
             checkDone.UseVisualStyleBackColor = true;
+            checkDone.CheckedChanged += checkDone_CheckedChanged;
             // 
             // label3
             // 

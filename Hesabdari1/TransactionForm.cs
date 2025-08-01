@@ -1,8 +1,9 @@
 ﻿using System;
 using System.Globalization;
+using System.Resources;
 using System.Windows.Forms;
 using Hesabdari1.Models;
-using Hesabdari1.Properties; // For Settings.settings access
+using Hesabdari1.Properties;
 
 namespace Hesabdari1
 {
@@ -20,7 +21,6 @@ namespace Hesabdari1
 
         private void TransactionForm_Load(object sender, EventArgs e)
         {
-            // Validate current profile
             if (AppContext.CurrentProfileId <= 0 || AppContext.CurrentProfile == null)
             {
                 MessageBox.Show("پروفایل جاری تنظیم نشده است. لطفا یک پروفایل انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -28,7 +28,6 @@ namespace Hesabdari1
                 return;
             }
 
-            // Validate person belongs to current profile
             var person = Database.GetPersonById(PersonId);
             if (person == null || person.ProfileId != AppContext.CurrentProfileId)
             {
@@ -40,14 +39,17 @@ namespace Hesabdari1
             this.AcceptButton = btnSave;
             this.CancelButton = btnCancel;
 
+
             PersianCalendar cal = new PersianCalendar();
             DateTime today = DateTime.Now;
 
             txtDay.Text = cal.GetDayOfMonth(today).ToString();
             txtMonth.Text = cal.GetMonth(today).ToString();
             txtYear.Text = cal.GetYear(today).ToString();
+            txtDaySet.Text = cal.GetDayOfMonth(today).ToString();
+            txtMonthSet.Text = cal.GetMonth(today).ToString();
+            txtYearSet.Text = cal.GetYear(today).ToString();
 
-            // Load default settings for new transactions
             if (TransactionId < 0)
             {
                 if (!string.IsNullOrEmpty(Settings.Default.DefaultCurrency) && cmbCurrency.Items.Contains(Settings.Default.DefaultCurrency))
@@ -56,7 +58,7 @@ namespace Hesabdari1
                 }
                 else
                 {
-                    cmbCurrency.SelectedIndex = 0; // Fallback to default
+                    cmbCurrency.SelectedIndex = 0;
                 }
 
                 if (!string.IsNullOrEmpty(Settings.Default.DefaultTransactionType) && cmbType.Items.Contains(Settings.Default.DefaultTransactionType))
@@ -65,20 +67,24 @@ namespace Hesabdari1
                 }
                 else
                 {
-                    cmbType.SelectedIndex = 0; // Fallback to default
+                    cmbType.SelectedIndex = 0;
                 }
 
                 txtAmount.Text = Settings.Default.DefaultAmount.ToString(cmbCurrency.SelectedItem?.ToString() == "تومان" ? "N0" : "N2");
                 checkDone.Checked = Settings.Default.DefaultDone;
                 txtDesc.Text = Settings.Default.DefaultDesc;
+
+                cmbBank.Enabled = false;
+                txtDaySet.Enabled = false;
+                txtMonthSet.Enabled = false;
+                txtYearSet.Enabled = false;
+                cmbBank.SelectedIndex = cmbBank.Items.IndexOf("غیره");
             }
             else
             {
-                // Load existing transaction data
                 var tx = Database.GetTransactionById(TransactionId);
                 if (tx != null)
                 {
-                    // Validate transaction belongs to the person
                     if (tx.PersonId != PersonId)
                     {
                         MessageBox.Show("تراکنش انتخاب‌شده با شخص مطابقت ندارد.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -96,6 +102,42 @@ namespace Hesabdari1
                     txtMonth.Text = dateParts[1];
                     txtDay.Text = dateParts[2];
                     checkDone.Checked = tx.Done;
+
+                    if (tx.Done)
+                    {
+                        var txset = Database.GetTransactionSettlementByTxId(tx.Id);
+                        if (txset != null)
+                        {
+                            dateParts = txset.Date.Split('/');
+                            txtYearSet.Text = dateParts[0];
+                            txtMonthSet.Text = dateParts[1];
+                            txtDaySet.Text = dateParts[2];
+
+                            if (txset.BankId > 0)
+                            {
+                                for (int i = 0; i < cmbBank.Items.Count; i++)
+                                {
+                                    if (((BankAccount)cmbBank.Items[i]).Id == txset.BankId)
+                                    {
+                                        cmbBank.SelectedIndex = i;
+                                        break;
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                cmbBank.SelectedIndex = cmbBank.Items.IndexOf("غیره");
+                            }
+                        }
+                    }
+                    else
+                    {
+                        cmbBank.SelectedIndex = cmbBank.Items.IndexOf("غیره");
+                        cmbBank.Enabled = false;
+                        txtDaySet.Enabled = false;
+                        txtMonthSet.Enabled = false;
+                        txtYearSet.Enabled = false;
+                    }
                 }
                 else
                 {
@@ -104,18 +146,44 @@ namespace Hesabdari1
                     return;
                 }
             }
+
+            cmbBank.Enabled = checkDone.Checked;
+            txtDaySet.Enabled = checkDone.Checked;
+            txtMonthSet.Enabled = checkDone.Checked;
+            txtYearSet.Enabled = checkDone.Checked;
+            reload_bankaccs();
+            if (!checkDone.Checked)
+            {
+                cmbBank.SelectedIndex = cmbBank.Items.IndexOf("غیره");
+            }
+        }
+
+        private void reload_bankaccs()
+        {
+            cmbBank.Items.Clear();
+            List<BankAccount> banks = Database.GetBankAccounts();
+            var filteredBanks = banks.Where(x => x.Currency == cmbCurrency.Text).ToArray();
+
+            foreach (var b in filteredBanks)
+            {
+                cmbBank.Items.Add(b);
+            }
+            // Filter banks by currency and add to combo box
+
+
+            // Add "غیره" option
+            cmbBank.Items.Add(new BankAccount { Id = -1, Name = "غیره" });
+
         }
 
         private void btnSave_Click(object sender, EventArgs e)
         {
-            // Validate current profile
             if (AppContext.CurrentProfileId <= 0 || AppContext.CurrentProfile == null)
             {
                 MessageBox.Show("پروفایل جاری تنظیم نشده است. لطفا یک پروفایل انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
-            // Validate person belongs to current profile
             var person = Database.GetPersonById(PersonId);
             if (person == null || person.ProfileId != AppContext.CurrentProfileId)
             {
@@ -123,9 +191,8 @@ namespace Hesabdari1
                 return;
             }
 
-            txtYear.BackColor = Color.White;
-            txtMonth.BackColor = Color.White;
-            txtDay.BackColor = Color.White;
+            txtYear.BackColor = txtMonth.BackColor = txtDay.BackColor = Color.White;
+            txtAmount.BackColor = Color.White;
 
             string normalizedAmount = ConvertToEnglishDigits(txtAmount.Text);
             if (!decimal.TryParse(normalizedAmount, out decimal amount))
@@ -135,15 +202,12 @@ namespace Hesabdari1
                 return;
             }
 
-            int year = Convert.ToInt32(txtYear.Text);
-            int month = Convert.ToInt32(txtMonth.Text);
-            int day = Convert.ToInt32(txtDay.Text);
-
-            if (!IsValidPersianDate(year, month, day))
+            if (!int.TryParse(txtYear.Text, out int year) ||
+                !int.TryParse(txtMonth.Text, out int month) ||
+                !int.TryParse(txtDay.Text, out int day) ||
+                !IsValidPersianDate(year, month, day))
             {
-                txtYear.BackColor = Color.MistyRose;
-                txtMonth.BackColor = Color.MistyRose;
-                txtDay.BackColor = Color.MistyRose;
+                txtYear.BackColor = txtMonth.BackColor = txtDay.BackColor = Color.MistyRose;
                 MessageBox.Show("تاریخ درست نمی‌باشد.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
@@ -153,7 +217,6 @@ namespace Hesabdari1
             string description = string.IsNullOrWhiteSpace(txtDesc.Text) ? "بدون توضیحات" : txtDesc.Text.Trim();
             bool done = checkDone.Checked;
 
-            // Save entered values to settings
             Settings.Default.DefaultCurrency = currency;
             Settings.Default.DefaultTransactionType = type;
             Settings.Default.DefaultAmount = amount;
@@ -172,14 +235,76 @@ namespace Hesabdari1
                 Done = done
             };
 
-            bool success = TransactionId >= 0
-                ? Database.EditTransactionById(TransactionId, tx)
-                : Database.AddTransaction(tx);
+            bool success;
+            if (TransactionId >= 0)
+            {
+                success = Database.EditTransactionById(TransactionId, tx);
+            }
+            else
+            {
+                TransactionId = Database.AddTransaction(tx);
+                success = TransactionId > 0;
+            }
 
             if (!success)
             {
                 MessageBox.Show("خطا در ثبت اطلاعات.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
+            }
+
+            TransactionSettlement? ts = Database.GetTransactionSettlementByTxId(TransactionId);
+
+            if (done)
+            {
+                if (!int.TryParse(txtYearSet.Text, out int setYear) ||
+                    !int.TryParse(txtMonthSet.Text, out int setMonth) ||
+                    !int.TryParse(txtDaySet.Text, out int setDay) ||
+                    !IsValidPersianDate(setYear, setMonth, setDay))
+                {
+                    txtYearSet.BackColor = txtMonthSet.BackColor = txtDaySet.BackColor = Color.MistyRose;
+                    MessageBox.Show("تاریخ تسویه درست نمی‌باشد.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                var selectedBank = cmbBank.SelectedItem as BankAccount;
+                if (selectedBank == null)
+                {
+                    MessageBox.Show("لطفا یک حساب بانکی معتبر انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                var newSettlement = new TransactionSettlement
+                {
+                    TxId = TransactionId,
+                    BankId = selectedBank.Id,
+                    Date = $"{setYear}/{setMonth:D2}/{setDay:D2}",
+                    BankTransactionId = -1
+                };
+
+                if (ts == null)
+                {
+                    if (!Database.AddTransactionSettlement(newSettlement, tx))
+                    {
+                        MessageBox.Show("خطا در ثبت اطلاعات تسویه.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
+                }
+                else
+                {
+                    newSettlement.Id = ts.Id;
+                    if (!Database.EditTransactionSettlementById(ts.Id, newSettlement))
+                    {
+                        MessageBox.Show("خطا در ویرایش اطلاعات تسویه.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
+                }
+            }
+            else
+            {
+                if (ts != null)
+                {
+                    Database.DeleteTransactionSettlementById(ts.Id);
+                }
             }
 
             Close();
@@ -269,8 +394,23 @@ namespace Hesabdari1
             }
         }
 
-        private void cmbCurrency_SelectedIndexChanged(object sender, EventArgs e) { }
+        private void cmbCurrency_SelectedIndexChanged(object sender, EventArgs e) {
+            reload_bankaccs();
+        }
         private void label1_Click(object sender, EventArgs e) { }
         private void txtDay_TextChanged(object sender, EventArgs e) { }
+
+        private void checkDone_CheckedChanged(object sender, EventArgs e)
+        {
+            cmbBank.Enabled = checkDone.Checked;
+            txtDaySet.Enabled = checkDone.Checked;
+            txtMonthSet.Enabled = checkDone.Checked;
+            txtYearSet.Enabled = checkDone.Checked;
+
+            if (!checkDone.Checked)
+            {
+                cmbBank.SelectedIndex = cmbBank.Items.IndexOf("غیره");
+            }
+        }
     }
 }
