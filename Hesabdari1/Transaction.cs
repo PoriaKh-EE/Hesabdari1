@@ -13,7 +13,7 @@ namespace Hesabdari1.Models
         public string Date { get; set; } = ""; // You may use DateTime if you prefer
         public string Type { get; set; } = ""; // بدهی / بستانکاری
         public decimal Amount { get; set; } = 0;
-        public string Currency { get; set; } = ""; // تومان / دلار / طلا
+        public string Currency { get; set; } = ""; // ریال / دلار / طلا
         public string Description { get; set; } = "";
 
         public bool Done { get; set; } = false;

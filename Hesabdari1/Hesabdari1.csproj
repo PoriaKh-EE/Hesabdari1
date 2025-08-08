@@ -10,6 +10,9 @@
     <AutoGenerateBindingRedirects>False</AutoGenerateBindingRedirects>
     <StartupObject></StartupObject>
     <ApplicationIcon>economics_accounting_investment_budget_money_finance_icon_266349.ico</ApplicationIcon>
+
+    <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
+    <ForceDesignerDpiUnaware>true</ForceDesignerDpiUnaware>
   </PropertyGroup>
 
   <ItemGroup>

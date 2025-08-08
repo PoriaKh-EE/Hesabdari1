@@ -150,7 +150,7 @@ namespace Hesabdari1
             if (cmbBankAccount.SelectedItem != null)
             {
                 var selectedBank = (BankAccount)cmbBankAccount.SelectedItem;
-                lblBalance.Text = selectedBank.Currency == "تومان" ? $"{selectedBank.Balance:N0} {selectedBank.Currency}" : $"{selectedBank.Balance:N2} {selectedBank.Currency}";
+                lblBalance.Text = selectedBank.Currency == "ریال" ? $"{selectedBank.Balance:N0} {selectedBank.Currency}" : $"{selectedBank.Balance:N2} {selectedBank.Currency}";
                 lblBalance.ForeColor = selectedBank.Balance >= 0 ? Color.Black : Color.Red;
             }
             else

@@ -69,7 +69,7 @@ namespace Hesabdari1
 
         private void btnExport_Click(object sender, EventArgs e)
         {
-            string Cur = cmbCurrency.SelectedItem?.ToString() ?? "تومان";
+            string Cur = cmbCurrency.SelectedItem?.ToString() ?? "ریال";
             bool All = checkDones.Checked;
             string DateFrom = GetPersianDate(txtYearFrom, txtMonthFrom, txtDayFrom);
             string DateTo = GetPersianDate(txtYearTo, txtMonthTo, txtDayTo);
@@ -136,7 +136,7 @@ namespace Hesabdari1
                                 {
                                     worksheet.Cells[rowIndex, col + 1].Value = amount;
                                     worksheet.Cells[rowIndex, col + 1].Style.Numberformat.Format =
-                                        Cur == "تومان" ? "#,##0" : "#,##0.00";
+                                        Cur == "ریال" ? "#,##0" : "#,##0.00";
                                 }
                                 else
                                 {
@@ -231,13 +231,13 @@ namespace Hesabdari1
                     sumTotal += sum;
                     var item = new ListViewItem(person.Name);
                     item.SubItems.Add(sum > 0 ? "بستانکاری" : "بدهی");
-                    item.SubItems.Add(Math.Abs(sum).ToString(Cur == "تومان" ? "N0" : "N2"));
+                    item.SubItems.Add(Math.Abs(sum).ToString(Cur == "ریال" ? "N0" : "N2"));
                     listPeople.Items.Add(item);
                 }
             }
 
             lblNumTx.Text = sumTx.ToString();
-            lblSum.Text = Math.Abs(sumTotal).ToString(Cur == "تومان" ? "N0" : "N2") + " " + (sumTotal != 0 ? (sumTotal > 0 ? "(بستانکاری)" : "(بدهی)") : "(صفر)");
+            lblSum.Text = Math.Abs(sumTotal).ToString(Cur == "ریال" ? "N0" : "N2") + " " + (sumTotal != 0 ? (sumTotal > 0 ? "(بستانکاری)" : "(بدهی)") : "(صفر)");
         }
 
         private void checkAll_CheckedChanged(object sender, EventArgs e)
@@ -293,7 +293,7 @@ namespace Hesabdari1
                 bool all = checkAll.Checked;
                 bool dones = checkDones.Checked;
 
-                string currency = cmbCurrency.SelectedItem?.ToString() ?? "تومان";
+                string currency = cmbCurrency.SelectedItem?.ToString() ?? "ریال";
 
                 UpdateReportForm(currency, all, dones, startDate, endDate);
             }

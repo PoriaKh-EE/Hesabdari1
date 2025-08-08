@@ -185,11 +185,13 @@
             // 
             // lblSum
             // 
+            lblSum.BorderStyle = BorderStyle.Fixed3D;
+            lblSum.FlatStyle = FlatStyle.Popup;
             lblSum.Font = new Font("B Nazanin", 15.75F, FontStyle.Regular, GraphicsUnit.Point, 178);
-            lblSum.Location = new Point(472, 444);
+            lblSum.Location = new Point(489, 444);
             lblSum.Name = "lblSum";
             lblSum.RightToLeft = RightToLeft.No;
-            lblSum.Size = new Size(285, 51);
+            lblSum.Size = new Size(279, 51);
             lblSum.TabIndex = 36;
             lblSum.Text = "9000000000 (بدهی)";
             lblSum.TextAlign = ContentAlignment.MiddleRight;
@@ -219,7 +221,7 @@
             // 
             cmbCurrency.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbCurrency.Font = new Font("B Nazanin", 12F, FontStyle.Bold);
-            cmbCurrency.Items.AddRange(new object[] { "تومان", "دلار", "طلا" });
+            cmbCurrency.Items.AddRange(new object[] { "ریال", "دلار", "طلا" });
             cmbCurrency.Location = new Point(489, 147);
             cmbCurrency.Name = "cmbCurrency";
             cmbCurrency.Size = new Size(203, 34);
@@ -398,7 +400,7 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(769, 611);
+            ClientSize = new Size(786, 611);
             Controls.Add(btnSubmit);
             Controls.Add(checkAll);
             Controls.Add(cmbCurrency);

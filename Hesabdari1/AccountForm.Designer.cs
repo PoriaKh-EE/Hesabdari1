@@ -99,7 +99,7 @@ namespace Hesabdari1
             // colDate
             // 
             colDate.Text = "تاریخ";
-            colDate.Width = 100;
+            colDate.Width = 120;
             // 
             // colType
             // 
@@ -170,7 +170,7 @@ namespace Hesabdari1
             pictureBox1.BorderStyle = BorderStyle.FixedSingle;
             pictureBox1.Cursor = Cursors.Hand;
             pictureBox1.Image = (Image)resources.GetObject("pictureBox1.Image");
-            pictureBox1.Location = new Point(1176, -2);
+            pictureBox1.Location = new Point(1177, -2);
             pictureBox1.Name = "pictureBox1";
             pictureBox1.Size = new Size(52, 56);
             pictureBox1.SizeMode = PictureBoxSizeMode.AutoSize;
@@ -193,7 +193,7 @@ namespace Hesabdari1
             // 
             cmbCur.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbCur.FormattingEnabled = true;
-            cmbCur.Items.AddRange(new object[] { "تومان", "طلا", "دلار", "همه" });
+            cmbCur.Items.AddRange(new object[] { "ریال", "طلا", "دلار", "همه" });
             cmbCur.Location = new Point(20, 12);
             cmbCur.Name = "cmbCur";
             cmbCur.Size = new Size(121, 28);
@@ -236,9 +236,9 @@ namespace Hesabdari1
             label4.Font = new Font("B Nazanin", 15.75F, FontStyle.Bold, GraphicsUnit.Point, 178);
             label4.Location = new Point(837, 475);
             label4.Name = "label4";
-            label4.Size = new Size(59, 33);
+            label4.Size = new Size(50, 33);
             label4.TabIndex = 13;
-            label4.Text = "تومان:";
+            label4.Text = "ریال:";
             // 
             // label5
             // 
@@ -343,6 +343,7 @@ namespace Hesabdari1
             txtDayFrom.RightToLeft = RightToLeft.No;
             txtDayFrom.Size = new Size(42, 33);
             txtDayFrom.TabIndex = 24;
+            txtDayFrom.TextChanged += txtDayFrom_TextChanged;
             txtDayFrom.KeyPress += ValidateNumericInput;
             // 
             // txtMonthFrom
@@ -353,6 +354,7 @@ namespace Hesabdari1
             txtMonthFrom.RightToLeft = RightToLeft.No;
             txtMonthFrom.Size = new Size(42, 33);
             txtMonthFrom.TabIndex = 25;
+            txtMonthFrom.TextChanged += txtMonthFrom_TextChanged;
             txtMonthFrom.KeyPress += ValidateNumericInput;
             // 
             // txtYearFrom
@@ -363,6 +365,7 @@ namespace Hesabdari1
             txtYearFrom.RightToLeft = RightToLeft.No;
             txtYearFrom.Size = new Size(72, 33);
             txtYearFrom.TabIndex = 26;
+            txtYearFrom.TextChanged += txtYearFrom_TextChanged;
             txtYearFrom.KeyPress += ValidateNumericInput;
             // 
             // label12
@@ -409,6 +412,7 @@ namespace Hesabdari1
             txtYearTo.RightToLeft = RightToLeft.No;
             txtYearTo.Size = new Size(72, 33);
             txtYearTo.TabIndex = 34;
+            txtYearTo.TextChanged += txtYearTo_TextChanged;
             txtYearTo.KeyPress += ValidateNumericInput;
             // 
             // txtMonthTo
@@ -419,6 +423,7 @@ namespace Hesabdari1
             txtMonthTo.RightToLeft = RightToLeft.No;
             txtMonthTo.Size = new Size(42, 33);
             txtMonthTo.TabIndex = 33;
+            txtMonthTo.TextChanged += txtMonthTo_TextChanged;
             txtMonthTo.KeyPress += ValidateNumericInput;
             // 
             // txtDayTo
@@ -429,6 +434,7 @@ namespace Hesabdari1
             txtDayTo.RightToLeft = RightToLeft.No;
             txtDayTo.Size = new Size(42, 33);
             txtDayTo.TabIndex = 32;
+            txtDayTo.TextChanged += txtDayTo_TextChanged;
             txtDayTo.KeyPress += ValidateNumericInput;
             // 
             // btnDate

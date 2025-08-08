@@ -56,8 +56,8 @@ namespace Hesabdari1
                     cmbType.SelectedIndex = 0; // Default to "واریز"
                 }
 
-                txtAmount.Text = Settings.Default.DefaultAmount.ToString(bank.Currency == "تومان" ? "N0" : "N2");
-                txtBalanceBefore.Text = bank.Balance.ToString(bank.Currency == "تومان" ? "N0" : "N2"); // Default to current bank balance
+                txtAmount.Text = Settings.Default.DefaultAmount.ToString(bank.Currency == "ریال" ? "N0" : "N2");
+                txtBalanceBefore.Text = bank.Balance.ToString(bank.Currency == "ریال" ? "N0" : "N2"); // Default to current bank balance
                 txtDesc.Text = Settings.Default.DefaultDesc ?? "";
             }
             else
@@ -71,9 +71,9 @@ namespace Hesabdari1
                     return;
                 }
 
-                txtAmount.Text = tx.Amount.ToString(bank.Currency == "تومان" ? "N0" : "N2");
+                txtAmount.Text = tx.Amount.ToString(bank.Currency == "ریال" ? "N0" : "N2");
                 cmbType.SelectedItem = tx.Type == "deposit" ? "واریز" : "برداشت";
-                txtBalanceBefore.Text = tx.BalanceBefore.ToString(bank.Currency == "تومان" ? "N0" : "N2");
+                txtBalanceBefore.Text = tx.BalanceBefore.ToString(bank.Currency == "ریال" ? "N0" : "N2");
 
                 txtDesc.Text = tx.Description ?? "";
 
@@ -209,7 +209,7 @@ namespace Hesabdari1
             string normalized = ConvertToEnglishDigits(txtAmount.Text);
             if (decimal.TryParse(normalized, out decimal amount))
             {
-                txtAmount.Text = amount.ToString(bank.Currency == "تومان" ? "N0" : "N2");
+                txtAmount.Text = amount.ToString(bank.Currency == "ریال" ? "N0" : "N2");
             }
             else
             {
@@ -222,7 +222,7 @@ namespace Hesabdari1
             string normalized = ConvertToEnglishDigits(txtBalanceBefore.Text);
             if (decimal.TryParse(normalized, out decimal balanceBefore))
             {
-                txtBalanceBefore.Text = balanceBefore.ToString(bank.Currency == "تومان" ? "N0" : "N2");
+                txtBalanceBefore.Text = balanceBefore.ToString(bank.Currency == "ریال" ? "N0" : "N2");
             }
             else
             {

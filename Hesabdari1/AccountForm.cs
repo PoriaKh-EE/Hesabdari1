@@ -71,12 +71,12 @@ namespace Hesabdari1
             this.CancelButton = btnSave;  // Esc triggers Cancel
             ResizeColumns();
             Resize += (s, e) => ResizeColumns();
-            reloadTransactions();
+
             cmbCur.SelectedIndex = 3;
             cmbType.SelectedIndex = 2;
             cmbDone.SelectedIndex = 2;
 
-            
+
             txtDayTo.Text = cal.GetDayOfMonth(today).ToString();
             txtMonthTo.Text = cal.GetMonth(today).ToString();
             txtYearTo.Text = cal.GetYear(today).ToString();
@@ -88,6 +88,13 @@ namespace Hesabdari1
             lblToman.Text = "";
             lblGold.Text = "";
             lblDollar.Text = "";
+
+
+            // Set default sort to Date column (index 0) in ascending order
+            sortColumn = 0;
+            sortOrder = SortOrder.Ascending;
+
+            reloadTransactions();
         }
 
         private void btnAdd_Click(object sender, EventArgs e)
@@ -197,7 +204,7 @@ namespace Hesabdari1
         private void listTransactions_MouseClick(object sender, MouseEventArgs e)
         {
             // Validate person belongs to current profile
-            
+
             //if (AppContext.CurrentProfileId <= 0 || AppContext.CurrentProfile == null)
             //{
             //    MessageBox.Show("پروفایل جاری تنظیم نشده است. لطفاً یک پروفایل انتخاب کنید.", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -327,7 +334,7 @@ namespace Hesabdari1
                                         else
                                             currencyTotals[currency] = signedAmount;
 
-                                        if (currency == "تومان")
+                                        if (currency == "ریال")
                                             worksheet.Cells[rowIndex, col + 1].Style.Numberformat.Format = "#,##0";
                                         else
                                             worksheet.Cells[rowIndex, col + 1].Style.Numberformat.Format = "#,##0.00";
@@ -356,7 +363,7 @@ namespace Hesabdari1
                                 worksheet.Cells[rowIndex, colAmount.Index + 2].Value = $"جمع {currency}:";
                                 worksheet.Cells[rowIndex, colAmount.Index + 2].Style.Font.Bold = true;
 
-                                string amountText = Math.Abs(total).ToString(currency == "تومان" ? "N0" : "N2");
+                                string amountText = Math.Abs(total).ToString(currency == "ریال" ? "N0" : "N2");
                                 string sign = total >= 0 ? " (بدهی)" : " (بستانکاری)";
                                 worksheet.Cells[rowIndex, colAmount.Index + 1].Value = $"{amountText}{sign}";
 
@@ -406,6 +413,36 @@ namespace Hesabdari1
 
                 Models.Transaction[] txs = Database.GetTransactionsByPersonId(PersonId);
 
+                txtYearTo.BackColor = Color.White;
+                txtMonthTo.BackColor = Color.White;
+                txtDayTo.BackColor = Color.White;
+                txtYearFrom.BackColor = Color.White;
+                txtMonthFrom.BackColor = Color.White;
+                txtDayFrom.BackColor = Color.White;
+
+                int dayFrom = !string.IsNullOrEmpty(txtDayFrom.Text) ? Convert.ToInt32(txtDayFrom.Text) : 0;
+                int dayTo = !string.IsNullOrEmpty(txtDayTo.Text) ? Convert.ToInt32(txtDayTo.Text) : 0;
+                int monthFrom = !string.IsNullOrEmpty(txtMonthFrom.Text) ? Convert.ToInt32(txtMonthFrom.Text) : 0;
+                int monthTo = !string.IsNullOrEmpty(txtMonthTo.Text) ? Convert.ToInt32(txtMonthTo.Text) : 0;
+                int yearFrom = !string.IsNullOrEmpty(txtYearFrom.Text) ? Convert.ToInt32(txtYearFrom.Text) : 0;
+                int yearTo = !string.IsNullOrEmpty(txtYearTo.Text) ? Convert.ToInt32(txtYearTo.Text) : 0;
+
+                if (!TransactionForm.IsValidPersianDate(yearFrom, monthFrom, dayFrom))
+                {
+                    txtYearFrom.BackColor = Color.MistyRose;
+                    txtMonthFrom.BackColor = Color.MistyRose;
+                    txtDayFrom.BackColor = Color.MistyRose;
+                    return;
+                }
+                if (!TransactionForm.IsValidPersianDate(yearTo, monthTo, dayTo))
+                {
+                    txtYearTo.BackColor = Color.MistyRose;
+                    txtMonthTo.BackColor = Color.MistyRose;
+                    txtDayTo.BackColor = Color.MistyRose;
+                    return;
+                }
+
+                // Apply type, currency, and done filters
                 if (cmbType.SelectedIndex < 2)
                 {
                     txs = txs.Where(t => t.Type == cmbType.Text).ToArray();
@@ -420,7 +457,6 @@ namespace Hesabdari1
                 {
                     if (cmbDone.SelectedIndex == 0)
                     {
-
                         txs = txs.Where(t => t.Done).ToArray();
                     }
                     else
@@ -431,17 +467,56 @@ namespace Hesabdari1
 
                 foreach (var tx in txs)
                 {
+                    if (tx == null) continue;
+
+                    // Parse transaction date
+                    string[] dateParts = tx.Date.Split('/');
+                    bool isWithinDateRange = true;
+                    if (dateParts.Length == 3)
+                    {
+                        try
+                        {
+                            int itemYear = Convert.ToInt32(dateParts[0]);
+                            int itemMonth = Convert.ToInt32(dateParts[1]);
+                            int itemDay = Convert.ToInt32(dateParts[2]);
+
+                            // Check if transaction is within the date range
+                            if (itemYear < yearFrom || itemYear > yearTo ||
+                                (itemYear == yearFrom && itemMonth < monthFrom) ||
+                                (itemYear == yearFrom && itemMonth == monthFrom && itemDay < dayFrom) ||
+                                (itemYear == yearTo && itemMonth > monthTo) ||
+                                (itemYear == yearTo && itemMonth == monthTo && itemDay > dayTo))
+                            {
+                                isWithinDateRange = false;
+                            }
+                        }
+                        catch
+                        {
+                            isWithinDateRange = false; // Invalid date format, treat as out of range
+                        }
+                    }
+                    else
+                    {
+                        isWithinDateRange = false; // Invalid date format
+                    }
+
+                    // Create ListViewItem
                     var item = new ListViewItem(tx.Date.ToString());
                     item.SubItems.Add(tx.Type);
-                    item.SubItems.Add(tx.Amount.ToString(tx.Currency == "تومان" ? "N0" : "N2"));
+                    item.SubItems.Add(tx.Amount.ToString(tx.Currency == "ریال" ? "N0" : "N2"));
                     item.SubItems.Add(tx.Currency);
                     item.SubItems.Add(tx.Done ? "✔" : "");
                     item.SubItems.Add(tx.Description);
                     item.Tag = tx.Id;
 
+                    // Apply styling
                     if (tx.Done)
                     {
                         item.BackColor = Color.LightGreen;
+                    }
+                    if (!isWithinDateRange)
+                    {
+                        item.ForeColor = Color.Gray;
                     }
 
                     listTransactions.Items.Add(item);
@@ -459,7 +534,6 @@ namespace Hesabdari1
                 MessageBox.Show($"خطا در بارگذاری تراکنش‌ها: {ex.Message}", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-
         private void ResizeColumns()
         {
             int totalWidth = listTransactions.ClientSize.Width;
@@ -547,7 +621,7 @@ namespace Hesabdari1
 
                 foreach (ListViewItem item in listTransactions.Items)
                 {
-                    if (item == null) continue;
+                    if (item == null || !string.IsNullOrEmpty(item.SubItems[colDone.Index].Text)) continue;
 
                     string[] dateParts = item.SubItems[colDate.Index].Text.Split('/');
                     if (dateParts.Length != 3) continue;
@@ -567,10 +641,10 @@ namespace Hesabdari1
                     decimal amount = decimal.Parse(item.SubItems[colAmount.Index].Text.Replace(",", ""));
 
                     decimal multiplier = (type == "بدهی" ? 1 : -1);
-
+                    
                     switch (cur)
                     {
-                        case "تومان":
+                        case "ریال":
                             tomanAmount += amount * multiplier;
                             break;
                         case "دلار":
@@ -681,7 +755,7 @@ namespace Hesabdari1
                 string date = item.SubItems[colDate.Index].Text;
                 string type = item.SubItems[colType.Index].Text;
                 string cur = item.SubItems[colCur.Index].Text;
-                string amount = item.SubItems[colAmount.Index].Text.Replace(",","");
+                string amount = item.SubItems[colAmount.Index].Text.Replace(",", "");
                 string desc = item.SubItems[colDesc.Index].Text;
                 string done = item.SubItems[colDone.Index].Text;
 
@@ -700,7 +774,7 @@ namespace Hesabdari1
                     - A suggestion if further attention is needed (e.g., settle debts soon, review large credits)
                     - A simple, respectful thank-you
 
-                    Use formal Persian language. Round vague or large amounts to cleaner values — for example, 1,234,323 تومان should appear as حدود ۱۲۰۰۰۰۰ تومان for easier reading.
+                    Use formal Persian language. Round vague or large amounts to cleaner values — for example, 1,234,323 ریال should appear as حدود ۱۲۰۰۰۰۰ ریال for easier reading.
 
                     Structure the report clearly in these sections:
                     - وضعیت فعلی حساب
@@ -717,6 +791,18 @@ namespace Hesabdari1
             var aiForm = new AiReport(prompt);
             aiForm.Show();
         }
+
+        private void txtYearFrom_TextChanged(object sender, EventArgs e) => reloadTransactions();
+
+        private void txtYearTo_TextChanged(object sender, EventArgs e) => reloadTransactions();
+
+        private void txtMonthFrom_TextChanged(object sender, EventArgs e) => reloadTransactions();
+
+        private void txtMonthTo_TextChanged(object sender, EventArgs e) => reloadTransactions();
+
+        private void txtDayFrom_TextChanged(object sender, EventArgs e) => reloadTransactions();
+
+        private void txtDayTo_TextChanged(object sender, EventArgs e) => reloadTransactions();
     }
 
     // Custom comparer for sorting ListView items

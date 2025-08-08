@@ -69,6 +69,7 @@
             txtAmount.RightToLeft = RightToLeft.No;
             txtAmount.Size = new Size(280, 33);
             txtAmount.TabIndex = 0;
+            txtAmount.TextChanged += txtAmount_TextChanged;
             txtAmount.KeyPress += txtAmount_KeyPress;
             txtAmount.Leave += txtAmount_Leave;
             // 
@@ -86,7 +87,7 @@
             // 
             cmbCurrency.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbCurrency.Font = new Font("B Nazanin", 12F, FontStyle.Bold);
-            cmbCurrency.Items.AddRange(new object[] { "تومان", "دلار", "طلا" });
+            cmbCurrency.Items.AddRange(new object[] { "ریال", "دلار", "طلا" });
             cmbCurrency.Location = new Point(122, 50);
             cmbCurrency.Name = "cmbCurrency";
             cmbCurrency.Size = new Size(280, 34);
@@ -288,7 +289,7 @@
             // 
             cmbBank.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbBank.Font = new Font("B Nazanin", 12F, FontStyle.Bold);
-            cmbBank.Items.AddRange(new object[] { "تومان", "دلار", "طلا" });
+            cmbBank.Items.AddRange(new object[] { "ریال", "دلار", "طلا" });
             cmbBank.Location = new Point(122, 270);
             cmbBank.Name = "cmbBank";
             cmbBank.Size = new Size(280, 34);

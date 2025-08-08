@@ -44,6 +44,8 @@ namespace Hesabdari1
             lblName = new Label();
             lblDesc = new Label();
             txtDesc = new TextBox();
+            label2 = new Label();
+            txtAmount = new TextBox();
             ((System.ComponentModel.ISupportInitialize)nudMonths).BeginInit();
             SuspendLayout();
             // 
@@ -128,7 +130,7 @@ namespace Hesabdari1
             // 
             // btnProcess
             // 
-            btnProcess.Location = new Point(226, 262);
+            btnProcess.Location = new Point(226, 325);
             btnProcess.Name = "btnProcess";
             btnProcess.Size = new Size(150, 35);
             btnProcess.TabIndex = 8;
@@ -137,7 +139,7 @@ namespace Hesabdari1
             // 
             // btnCancel
             // 
-            btnCancel.Location = new Point(5, 262);
+            btnCancel.Location = new Point(5, 325);
             btnCancel.Name = "btnCancel";
             btnCancel.Size = new Size(150, 35);
             btnCancel.TabIndex = 9;
@@ -169,7 +171,7 @@ namespace Hesabdari1
             // lblDesc
             // 
             lblDesc.Font = new Font("B Nazanin", 18F, FontStyle.Bold, GraphicsUnit.Point, 178);
-            lblDesc.Location = new Point(5, 206);
+            lblDesc.Location = new Point(5, 269);
             lblDesc.Name = "lblDesc";
             lblDesc.Size = new Size(105, 46);
             lblDesc.TabIndex = 12;
@@ -179,15 +181,37 @@ namespace Hesabdari1
             // txtDesc
             // 
             txtDesc.Font = new Font("B Nazanin", 12F, FontStyle.Bold);
-            txtDesc.Location = new Point(116, 215);
+            txtDesc.Location = new Point(116, 278);
             txtDesc.Name = "txtDesc";
             txtDesc.RightToLeft = RightToLeft.Yes;
             txtDesc.Size = new Size(260, 33);
             txtDesc.TabIndex = 13;
             // 
+            // label2
+            // 
+            label2.Font = new Font("B Nazanin", 13.8F, FontStyle.Bold, GraphicsUnit.Point, 178);
+            label2.Location = new Point(5, 211);
+            label2.Name = "label2";
+            label2.Size = new Size(105, 46);
+            label2.TabIndex = 14;
+            label2.Text = "مبلغ اجاره:";
+            label2.TextAlign = ContentAlignment.MiddleRight;
+            // 
+            // txtAmount
+            // 
+            txtAmount.Font = new Font("B Nazanin", 12F, FontStyle.Bold);
+            txtAmount.Location = new Point(116, 219);
+            txtAmount.Name = "txtAmount";
+            txtAmount.RightToLeft = RightToLeft.Yes;
+            txtAmount.Size = new Size(260, 33);
+            txtAmount.TabIndex = 15;
+            txtAmount.KeyPress += txtAmount_KeyPress;
+            // 
             // RentForm
             // 
-            ClientSize = new Size(388, 309);
+            ClientSize = new Size(388, 368);
+            Controls.Add(label2);
+            Controls.Add(txtAmount);
             Controls.Add(lblDesc);
             Controls.Add(txtDesc);
             Controls.Add(lblName);
@@ -290,6 +314,7 @@ namespace Hesabdari1
 
             transactions.Clear(); // Clear previous transactions
             int startDay = day; // Store the initial day to use for subsequent months
+            string TextAmount = txtAmount.Text;
 
             for (int i = 0; i < months; i++)
             {
@@ -303,21 +328,13 @@ namespace Hesabdari1
 
                 string persianDate = $"{targetYear}/{targetMonth:D2}/{targetDay:D2}";
 
-                string input = Microsoft.VisualBasic.Interaction.InputBox(
-                    $"مبلغ اجاره برای {persianDate} وارد کنید:",
-                    "مبلغ اجاره",
-                    "0");
-
-                if (decimal.TryParse(input, out decimal amount) && amount >= 0)
+                if (decimal.TryParse(TextAmount, out decimal amount) && amount > 0)
                 {
-                    if (amount > 0)
+                    transactions.Add(new RentTransaction
                     {
-                        transactions.Add(new RentTransaction
-                        {
-                            TransactionDate = persianDate,
-                            Amount = amount
-                        });
-                    }
+                        TransactionDate = persianDate,
+                        Amount = amount
+                    });
                 }
                 else
                 {
@@ -328,15 +345,15 @@ namespace Hesabdari1
 
             foreach (var tx in transactions)
             {
-                Database.AddTransaction(new Models.Transaction
+                MessageBox.Show($"{Database.AddTransaction(new Models.Transaction
                 {
                     Amount = tx.Amount,
                     Date = tx.TransactionDate,
                     Type = "بستانکاری",
-                    Currency = "تومان",
+                    Currency = "ریال",
                     PersonId = PersonId,
                     Description = txtDesc.Text
-                });
+                })}");
             }
             AF.reloadTransactions();
             Close();
@@ -382,6 +399,8 @@ namespace Hesabdari1
         private Label lblName;
         private Label lblDesc;
         private TextBox txtDesc;
+        private Label label2;
+        private TextBox txtAmount;
     }
 
     public class RentTransaction

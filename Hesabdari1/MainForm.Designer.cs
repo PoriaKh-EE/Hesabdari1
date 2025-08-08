@@ -296,7 +296,7 @@
             lblBalance.RightToLeft = RightToLeft.No;
             lblBalance.Size = new Size(257, 38);
             lblBalance.TabIndex = 62;
-            lblBalance.Text = "صفر تومان ";
+            lblBalance.Text = "صفر ریال ";
             lblBalance.TextAlign = ContentAlignment.MiddleRight;
             lblBalance.Click += lblBalance_Click;
             // 

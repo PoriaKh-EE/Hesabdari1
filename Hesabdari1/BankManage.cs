@@ -21,6 +21,9 @@ namespace Hesabdari1
 
         public BankManage(int bankId)
         {
+            cal = new PersianCalendar();
+            today = DateTime.Now;
+
             InitializeComponent();
             BankId = bankId;
             BankAcc = bankId >= 0 ? Database.GetBankAccountById(bankId) : null;
@@ -42,10 +45,24 @@ namespace Hesabdari1
             this.CancelButton = btnSave;
             ResizeColumns();
             Resize += (s, e) => ResizeColumns();
-            
+
+            txtDayTo.Text = cal.GetDayOfMonth(today).ToString();
+            txtMonthTo.Text = cal.GetMonth(today).ToString();
+            txtYearTo.Text = cal.GetYear(today).ToString();
+
+            txtDayFrom.Text = "01";
+            txtMonthFrom.Text = "01";
+            txtYearFrom.Text = "1390";
+
             cmbType.Items.Clear();
             cmbType.Items.AddRange(new object[] { "واریز", "برداشت", "همه" });
             cmbType.SelectedIndex = 2;
+
+
+            // Set default sort to Date column (index 0) in ascending order
+            sortColumn = 0;
+            sortOrder = SortOrder.Ascending;
+
             reload_bankaccs();
             reloadTransactions();
         }
@@ -56,7 +73,7 @@ namespace Hesabdari1
             {
                 BankAcc = Database.GetBankAccountById(BankId);
                 var selectedBank = BankAcc;
-                lblBalance.Text = selectedBank.Currency == "تومان" ? $"{selectedBank.Balance:N0} {selectedBank.Currency}" : $"{selectedBank.Balance:N2} {selectedBank.Currency}";
+                lblBalance.Text = selectedBank.Currency == "ریال" ? $"{selectedBank.Balance:N0} {selectedBank.Currency}" : $"{selectedBank.Balance:N2} {selectedBank.Currency}";
                 lblBalance.ForeColor = selectedBank.Balance >= 0 ? Color.Black : Color.Red;
             }
             else
@@ -73,8 +90,8 @@ namespace Hesabdari1
             cmbBank.DisplayMember = "Name";
             cmbBank.ValueMember = "Id";
             cmbBank.Items.AddRange(banks.ToArray());
-            
-            for (int i=0; i < cmbBank.Items.Count; i++)
+
+            for (int i = 0; i < cmbBank.Items.Count; i++)
             {
                 if (((BankAccount)cmbBank.Items[i]).Id == BankId)
                 {
@@ -197,7 +214,7 @@ namespace Hesabdari1
                                     if (decimal.TryParse(cellValue.Replace(",", "").Replace("+", "").Replace("-", ""), out decimal amount))
                                     {
                                         worksheet.Cells[rowIndex, col + 1].Value = amount;
-                                        worksheet.Cells[rowIndex, col + 1].Style.Numberformat.Format = BankAcc.Currency == "تومان" ? "#,##0" : "#,##0.00";
+                                        worksheet.Cells[rowIndex, col + 1].Style.Numberformat.Format = BankAcc.Currency == "ریال" ? "#,##0" : "#,##0.00";
                                         worksheet.Cells[rowIndex, col + 1].Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Right;
 
                                         if (listTransactions.Columns[col] == colBalanceAfter && amount != 0)
@@ -225,9 +242,9 @@ namespace Hesabdari1
                             rowIndex++;
                             worksheet.Cells[rowIndex, colBalanceAfter.Index + 1].Value = "موجودی نهایی:";
                             worksheet.Cells[rowIndex, colBalanceAfter.Index + 1].Style.Font.Bold = true;
-                            worksheet.Cells[rowIndex, colBalanceAfter.Index].Value = finalBalance.Value.ToString(BankAcc.Currency == "تومان" ? "N0" : "N2");
+                            worksheet.Cells[rowIndex, colBalanceAfter.Index].Value = finalBalance.Value.ToString(BankAcc.Currency == "ریال" ? "N0" : "N2");
                             worksheet.Cells[rowIndex, colBalanceAfter.Index].Style.Font.Bold = true;
-                            worksheet.Cells[rowIndex, colBalanceAfter.Index].Style.Numberformat.Format = BankAcc.Currency == "تومان" ? "#,##0" : "#,##0.00";
+                            worksheet.Cells[rowIndex, colBalanceAfter.Index].Style.Numberformat.Format = BankAcc.Currency == "ریال" ? "#,##0" : "#,##0.00";
                             worksheet.Cells[rowIndex, colBalanceAfter.Index].Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Right;
                         }
 
@@ -251,6 +268,59 @@ namespace Hesabdari1
                 UpdateBalanceDisplay();
                 Models.BankTransaction[] txs = Database.GetBankTransactionsByBankId(BankId);
 
+
+                txtYearTo.BackColor = Color.White;
+                txtMonthTo.BackColor = Color.White;
+                txtDayTo.BackColor = Color.White;
+                txtYearFrom.BackColor = Color.White;
+                txtMonthFrom.BackColor = Color.White;
+                txtDayFrom.BackColor = Color.White;
+                int dayFrom = !string.IsNullOrEmpty(txtDayFrom.Text) ? Convert.ToInt32(txtDayFrom.Text) : 0;
+                int dayTo = !string.IsNullOrEmpty(txtDayTo.Text) ? Convert.ToInt32(txtDayTo.Text) : 0;
+                int monthFrom = !string.IsNullOrEmpty(txtMonthFrom.Text) ? Convert.ToInt32(txtMonthFrom.Text) : 0;
+                int monthTo = !string.IsNullOrEmpty(txtMonthTo.Text) ? Convert.ToInt32(txtMonthTo.Text) : 0;
+                int yearFrom = !string.IsNullOrEmpty(txtYearFrom.Text) ? Convert.ToInt32(txtYearFrom.Text) : 0;
+                int yearTo = !string.IsNullOrEmpty(txtYearTo.Text) ? Convert.ToInt32(txtYearTo.Text) : 0;
+
+                if (!TransactionForm.IsValidPersianDate(yearFrom, monthFrom, dayFrom))
+                {
+                    txtYearFrom.BackColor = Color.MistyRose;
+                    txtMonthFrom.BackColor = Color.MistyRose;
+                    txtDayFrom.BackColor = Color.MistyRose;
+                    return;
+                }
+                if (!TransactionForm.IsValidPersianDate(yearTo, monthTo, dayTo))
+                {
+                    txtYearTo.BackColor = Color.MistyRose;
+                    txtMonthTo.BackColor = Color.MistyRose;
+                    txtDayTo.BackColor = Color.MistyRose;
+                    return;
+                }
+
+                List<Models.BankTransaction> DateFiltered_txs = new List<Models.BankTransaction>();
+
+                foreach (var tx in txs)
+                {
+                    if (tx == null) continue;
+
+                    string[] dateParts = tx.Date.Split('/');
+                    if (dateParts.Length != 3) continue;
+
+                    int itemYear = Convert.ToInt32(dateParts[0]);
+                    int itemMonth = Convert.ToInt32(dateParts[1]);
+                    int itemDay = Convert.ToInt32(dateParts[2]);
+
+                    if (itemYear < yearFrom || itemYear > yearTo) continue;
+                    if (itemYear == yearFrom && itemMonth < monthFrom) continue;
+                    if (itemYear == yearFrom && itemMonth == monthFrom && itemDay < dayFrom) continue;
+                    if (itemYear == yearTo && itemMonth > monthTo) continue;
+                    if (itemYear == yearTo && itemMonth == monthTo && itemDay > dayTo) continue;
+
+                    DateFiltered_txs.Add(tx);
+                }
+
+                txs = DateFiltered_txs.ToArray();
+
                 if (cmbType.SelectedIndex < 2)
                 {
                     string typeFilter = cmbType.SelectedIndex == 0 ? "deposit" : "withdrawal";
@@ -261,9 +331,9 @@ namespace Hesabdari1
                 {
                     var item = new ListViewItem(tx.Date.ToString());
                     item.SubItems.Add(tx.Type == "deposit" ? "واریز" : "برداشت");
-                    item.SubItems.Add((tx.Type == "deposit" ? "+" : "-") + tx.Amount.ToString(BankAcc?.Currency == "تومان" ? "N0" : "N2") ?? "-");
-                    item.SubItems.Add(tx.BalanceBefore.ToString(BankAcc?.Currency == "تومان" ? "N0" : "N2") ?? "-");
-                    item.SubItems.Add(tx.BalanceAfter.ToString(BankAcc?.Currency == "تومان" ? "N0" : "N2") ?? "-");
+                    item.SubItems.Add((tx.Type == "deposit" ? "+" : "-") + tx.Amount.ToString(BankAcc?.Currency == "ریال" ? "N0" : "N2") ?? "-");
+                    item.SubItems.Add(tx.BalanceBefore.ToString(BankAcc?.Currency == "ریال" ? "N0" : "N2") ?? "-");
+                    item.SubItems.Add(tx.BalanceAfter.ToString(BankAcc?.Currency == "ریال" ? "N0" : "N2") ?? "-");
                     item.SubItems.Add(tx.Description ?? "");
                     item.Tag = tx.Id;
                     item.UseItemStyleForSubItems = false; // Allow custom subitem styling
@@ -404,7 +474,7 @@ namespace Hesabdari1
                 BankId = ((BankAccount)cmbBank.SelectedItem).Id;
                 BankAcc = (BankAccount)cmbBank.SelectedItem;
                 reloadTransactions();
-                
+
             }
         }
 
@@ -417,12 +487,12 @@ namespace Hesabdari1
                 return;
             }
 
-            string curInput = PromptInput("ارز را انتخاب کنید (1 برای تومان، 2 برای طلا، 3 برای دلار):");
+            string curInput = PromptInput("ارز را انتخاب کنید (1 برای ریال، 2 برای طلا، 3 برای دلار):");
             string currency;
             switch (curInput.Trim())
             {
                 case "1":
-                    currency = "تومان";
+                    currency = "ریال";
                     break;
                 case "2":
                     currency = "طلا";
@@ -509,5 +579,17 @@ namespace Hesabdari1
                 MessageBox.Show($"خطا در حذف حساب بانکی: {ex.Message}", "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
+        private void txtYearFrom_TextChanged(object sender, EventArgs e) => reloadTransactions();
+
+        private void txtMonthFrom_TextChanged(object sender, EventArgs e) => reloadTransactions();
+
+        private void txtDayFrom_TextChanged(object sender, EventArgs e) => reloadTransactions();
+
+        private void txtDayTo_TextChanged(object sender, EventArgs e) => reloadTransactions();
+
+        private void txtMonthTo_TextChanged(object sender, EventArgs e) => reloadTransactions();
+
+        private void txtYearTo_TextChanged(object sender, EventArgs e) => reloadTransactions();
     }
 }

@@ -70,7 +70,7 @@ namespace Hesabdari1
                     cmbType.SelectedIndex = 0;
                 }
 
-                txtAmount.Text = Settings.Default.DefaultAmount.ToString(cmbCurrency.SelectedItem?.ToString() == "تومان" ? "N0" : "N2");
+                txtAmount.Text = Settings.Default.DefaultAmount.ToString(cmbCurrency.SelectedItem?.ToString() == "ریال" ? "N0" : "N2");
                 checkDone.Checked = Settings.Default.DefaultDone;
                 txtDesc.Text = Settings.Default.DefaultDesc;
 
@@ -93,7 +93,7 @@ namespace Hesabdari1
                     }
 
                     cmbCurrency.Text = tx.Currency;
-                    txtAmount.Text = tx.Amount.ToString(cmbCurrency.Text == "تومان" ? "N0" : "N2");
+                    txtAmount.Text = tx.Amount.ToString(cmbCurrency.Text == "ریال" ? "N0" : "N2");
                     cmbType.Text = tx.Type;
                     txtDesc.Text = tx.Description;
 
@@ -212,7 +212,7 @@ namespace Hesabdari1
                 return;
             }
 
-            string currency = cmbCurrency.SelectedItem?.ToString() ?? "تومان";
+            string currency = cmbCurrency.SelectedItem?.ToString() ?? "ریال";
             string type = cmbType.SelectedItem?.ToString() ?? "بدهی";
             string description = string.IsNullOrWhiteSpace(txtDesc.Text) ? "بدون توضیحات" : txtDesc.Text.Trim();
             bool done = checkDone.Checked;
@@ -348,11 +348,11 @@ namespace Hesabdari1
 
             if (decimal.TryParse(normalized, out decimal amount))
             {
-                txtAmount.Text = amount.ToString(cmbCurrency.Text == "تومان" ? "N0" : "N2");
+                txtAmount.Text = amount.ToString(cmbCurrency.Text == "ریال" ? "N0" : "N2");
             }
             else
             {
-                txtAmount.Text = cmbCurrency.Text == "تومان" ? "0" : "0.00";
+                txtAmount.Text = cmbCurrency.Text == "ریال" ? "0" : "0.00";
             }
         }
 
@@ -394,7 +394,8 @@ namespace Hesabdari1
             }
         }
 
-        private void cmbCurrency_SelectedIndexChanged(object sender, EventArgs e) {
+        private void cmbCurrency_SelectedIndexChanged(object sender, EventArgs e)
+        {
             reload_bankaccs();
         }
         private void label1_Click(object sender, EventArgs e) { }
@@ -411,6 +412,11 @@ namespace Hesabdari1
             {
                 cmbBank.SelectedIndex = cmbBank.Items.IndexOf("غیره");
             }
+        }
+
+        private void txtAmount_TextChanged(object sender, EventArgs e)
+        {
+
         }
     }
 }
